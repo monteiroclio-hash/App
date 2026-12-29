@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acompanhamento de Faltas e Atividades</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Tela de Abertura - Seleção de Escola */
+        .tela-escola-overlay {
+            background: #fff;
+            padding: 36px 28px;
+            border-radius: 12px;
+            box-shadow: 0 6px 24px rgba(44, 62, 80, 0.12);
+            max-width: 540px;
+            margin: 45px auto;
+            text-align: center;
+            border-top: 6px solid #3498db;
+        }
+
+        .tela-escola-overlay h1 {
+            border-bottom: none;
+            margin-bottom: 6px;
+            padding-bottom: 0;
+            font-size: 22px;
+        }
+
+        .tela-escola-subtitulo {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .escola-form-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .escola-form-group label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+
+        .escola-form-group select,
+        .escola-form-group input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        .escola-divisor {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #95a5a6;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 18px 0;
+        }
+
+        .escola-divisor::before,
+        .escola-divisor::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .escola-divisor span {
+            padding: 0 10px;
+        }
+
+        .escola-nova-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .escola-nova-box input {
+            flex: 1;
+        }
+
+        .escola-nova-box button {
+            flex: unset;
+            min-width: unset;
+            padding: 10px 16px;
+            font-size: 13px;
+        }
+
+        .btn-entrar-escola {
+            width: 100%;
+            padding: 14px;
+            font-size: 15px;
+            background-color: #3498db;
+            margin-top: 8px;
+        }
+
+        .btn-entrar-escola:hover {
+            background-color: #2980b9;
+        }
+
+        .escola-banner-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #2c3e50;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .escola-banner-topo strong {
+            color: #f1c40f;
+        }
+
+        .btn-trocar-escola {
+            flex: unset;
+            min-width: unset;
+            padding: 6px 12px;
+            font-size: 12px;
+            background-color: #34495e;
+            border: 1px solid #7f8c8d;
+            border-radius: 5px;
+        }
+
+        .btn-trocar-escola:hover {
+            background-color: #46627f;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Navegação por Abas Principais */
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 12px;
+            background-color: #bdc3c7;
+            color: #2c3e50;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .tab-btn.active {
+            background-color: #3498db;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn.tab-nota-main.active {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .tab-btn.tab-historico-main.active {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .tab-btn.tab-turmas-main.active {
+            background-color: #e67e22;
+            color: white;
+        }
+
+        /* Sub-abas das Etapas, Nota e Histórico */
+        .sub-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .sub-tab-btn {
+            flex: 1;
+            min-width: 105px;
+            padding: 10px 8px;
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .sub-tab-btn:hover {
+            background-color: #d5dbdb;
+        }
+
+        .sub-tab-btn.active {
+            background-color: #2c3e50;
+            color: #fff;
+            border-color: #2c3e50;
+        }
+
+        .sub-tab-btn.tab-nota.active {
+            background-color: #27ae60;
+            border-color: #27ae60;
+            color: #fff;
+        }
+
+        .input-recuperacao {
+            width: 72px;
+            text-align: center;
+            font-weight: bold;
+            padding: 5px;
+            border: 1px solid #e67e22;
+            border-radius: 4px;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .periodo-box, .data-chamada-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        select, input[type="date"], input[type="number"], input[type="text"] {
+            padding: 7px 10px;
+            font-size: 14px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            outline: none;
+            background-color: #fff;
+        }
+
+        select:focus, input[type="date"]:focus, input[type="number"]:focus, input[type="text"]:focus {
+            border-color: #3498db;
+        }
+
+        .date-display {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 14px;
+        }
+
+        .status-salvo {
+            font-size: 12px;
+            color: #27ae60;
+            font-weight: bold;
+            background: #eafaf1;
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid #a9dfbf;
+        }
+
+        .aviso-trava {
+            background-color: #fef5e7;
+            color: #9c640c;
+            border: 1px solid #f5cba7;
+            border-left: 5px solid #e67e22;
+            padding: 10px 14px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .instruction {
+            background-color: #3498db;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+
+        .legenda {
+            background-color: #eaf2f8;
+            color: #2c3e50;
+            padding: 10px 14px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            text-align: center;
+            border: 1px solid #d4e6f1;
+            line-height: 1.5;
+        }
+
+        /* Lista de Estudantes */
+        .student-list {
+            background: #fff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            max-height: 420px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .student-row {
+            display: flex;
+            align-items: flex-start;
+            padding: 8px 5px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        .student-controls-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            margin-right: 15px;
+        }
+
+        .student-row:hover {
+            background-color: #f8f9fa;
+        }
+
+        .student-row:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-right: 15px;
+        }
+
+        .check-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 24px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .check-group label {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        input[type="checkbox"] {
+            transform: scale(1.25);
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
+
+        .chk-falta input[type="checkbox"]:checked { accent-color: #e67e22; }
+        .chk-fj input[type="checkbox"]:checked { accent-color: #2980b9; }
+        .chk-status input[type="checkbox"]:checked { accent-color: #e74c3c; }
+        .chk-atrapalhou input[type="checkbox"]:checked { accent-color: #8e44ad; }
+        .chk-participacao input[type="checkbox"]:checked { accent-color: #27ae60; }
+
+        .student-number {
+            width: 30px;
+            font-weight: bold;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .student-name {
+            flex-grow: 1;
+            margin-left: 5px;
+            font-weight: 500;
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        /* Área de Relatório e Saída */
+        .output-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .output-section h2 {
+            font-size: 16px;
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            text-transform: uppercase;
+        }
+
+        textarea {
+            width: 100%;
+            height: 280px;
+            padding: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: vertical;
+            background-color: #fdfdfd;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        /* Tabelas de Notas e Histórico */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 450px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        table.notas-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        table.notas-table th {
+            background-color: #2c3e50;
+            color: #fff;
+            padding: 10px 6px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+        }
+
+        table.notas-table th.col-nome { text-align: left; }
+
+        table.notas-table td {
+            padding: 7px 6px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        table.notas-table td.col-nome {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        table.notas-table tr:nth-child(even) { background-color: #f9fbfb; }
+        table.notas-table tr:hover { background-color: #eef5f9; }
+
+        /* Cards detalhados do Histórico */
+        .historico-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 520px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 4px;
+        }
+
+        .historico-card {
+            border: 1px solid #dce1e5;
+            border-left: 5px solid #8e44ad;
+            border-radius: 6px;
+            background-color: #fdfefe;
+            padding: 12px 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .historico-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .historico-data-titulo {
+            font-weight: bold;
+            font-size: 15px;
+            color: #2c3e50;
+        }
+
+        .historico-resumo-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .hist-badge {
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .hb-f { background: #fdebd0; color: #b9770e; }
+        .hb-fj { background: #d6eaf8; color: #1b4f72; }
+        .hb-n { background: #fadbd8; color: #922b21; }
+        .hb-ind { background: #ebdef0; color: #5b2c6f; }
+        .hb-p { background: #d4efdf; color: #1e8449; }
+
+        .historico-detalhes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 8px;
+            font-size: 12.5px;
+        }
+
+        .historico-cat-box {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 8px 10px;
+        }
+
+        .historico-cat-box strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .historico-cat-box ul {
+            margin: 0;
+            padding-left: 16px;
+            color: #333;
+        }
+
+        .historico-cat-box li { margin-bottom: 2px; }
+
+        .input-prova {
+            width: 65px;
+            text-align: center;
+            font-weight: bold;
+            padding: 5px;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+        }
+
+        .badge-pt {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .pt-ok { background-color: #d4efdf; color: #1e8449; }
+        .pt-bonus { background-color: #d6eaf8; color: #1b4f72; border: 1px solid #85c1e9; }
+        .pt-zero { background-color: #fadbd8; color: #922b21; }
+
+        .badge-p {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            background-color: #e8f8f5;
+            color: #117864;
+        }
+
+        .nota-total-cell {
+            font-weight: bold;
+            font-size: 14px;
+            color: #2c3e50;
+            background-color: #eaf2f8;
+        }
+
+        .btn-mini {
+            flex: unset;
+            min-width: unset;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            margin: 0 2px;
+        }
+
+        .btn-danger { background-color: #c0392b; }
+        .btn-danger:hover { background-color: #e74c3c; }
+
+        .btn-warning { background-color: #e67e22; }
+        .btn-warning:hover { background-color: #d35400; }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 170px;
+            padding: 12px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active { transform: scale(0.99); }
+        button:hover { background-color: #2ecc71; }
+
+        .btn-secondary { background-color: #2980b9; }
+        .btn-secondary:hover { background-color: #3498db; }
+
+        #toast {
+            visibility: hidden;
+            min-width: 280px;
+            background-color: #2c3e50;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 14px 20px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.4s, fadeout 0.4s 2.6s;
+        }
+
+        @keyframes fadein {
+            from { bottom: 0; opacity: 0; }
+            to { bottom: 30px; opacity: 1; }
+        }
+
+        @keyframes fadeout {
+            from { bottom: 30px; opacity: 1; }
+            to { bottom: 0; opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            .header-info { flex-direction: column; align-items: stretch; }
+            .btn-group { flex-direction: column; }
+            button { width: 100%; }
+            .checkbox-container { gap: 6px; margin-right: 10px; }
+            .escola-nova-box { flex-direction: column; }
+            .tela-escola-overlay { margin: 20px auto; padding: 24px 18px; }
+        }
+
+        /* Banner / Modal de Alerta WhatsApp */
+        .whatsapp-alerta-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(44, 62, 80, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .whatsapp-alerta-card {
+            background: #fff;
+            border-radius: 12px;
+            max-width: 460px;
+            width: 100%;
+            padding: 22px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            border-top: 6px solid #25D366;
+        }
+
+        .whatsapp-alerta-card h3 {
+            margin: 0 0 10px 0;
+            color: #1e8449;
+            font-size: 17px;
+        }
+
+        .whatsapp-alerta-preview {
+            background: #f4f7f6;
+            border: 1px solid #d5dbdb;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 12.5px;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            color: #2c3e50;
+            max-height: 220px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+        }
+
+        .whatsapp-alerta-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: #fff;
+            flex: 1;
+            min-width: 170px;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #1ebe5b;
+        }
+
+        /* Botão de Alerta ao lado de cada estudante (Diário e Etapa) */
+        .btn-alerta-aluno {
+            flex: unset;
+            min-width: unset;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #25D366;
+            color: #fff;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-alerta-aluno:hover {
+            background-color: #1ebe5b;
+            transform: scale(1.03);
+        }
+
+        .btn-alerta-aluno.enviado {
+            background-color: #eafaf1;
+            color: #1e8449;
+            border: 1px solid #82e0aa;
+        }
+
+        .btn-alerta-aluno.enviado:hover {
+            background-color: #d4efdf;
+        }
+
+        .btn-alerta-aluno.novo-criterio {
+            background-color: #e74c3c;
+            color: #fff;
+            animation: pulseAlerta 1.6s infinite;
+        }
+
+        .btn-alerta-aluno.novo-criterio:hover {
+            background-color: #c0392b;
+        }
+
+        @keyframes pulseAlerta {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.45); }
+            70% { box-shadow: 0 0 0 6px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        .student-alerta-slot {
+            margin-left: 0;
+            flex-shrink: 0;
+        }
+        .student-alerta-slot:empty {
+            display: none;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        /* =========================================================
+           TRAVA DE CONFIGURAÇÕES FIXAS DO SISTEMA (IMUTÁVEL)
+           ========================================================= */
+        const SISTEMA_CONFIG = Object.freeze({
+            WHATSAPP_DESTINO: "5582996669099",
+            MENSAGEM_ALERTA: "Precisamos conversar com você sobre o acompanhamento do(a) estudante durante esta etapa. Notamos alguns pontos importantes em relação à participação e aos critérios de avaliação, e sua presença na escola para um diálogo com o professor de História fará diferença.",
+            PONTOS_CRITERIO: 2,
+            LIMITE_FALTAS_CRITERIO: 4,
+            FALTAS_ANULADAS_POR_P: 4,
+            CHAVE_STORAGE_TURMAS: "turmas_personalizadas_sistema",
+            CHAVE_STORAGE_ESCOLAS: "escolas_cadastradas_sistema",
+            CHAVE_STORAGE_ESCOLA_ATUAL: "escola_ativa_sistema",
+            ESCOLA_PADRAO: "Escola Padrão"
+        });
+    </script>
+    <meta name="theme-color" content="#3498db">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Chamada e Notas">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+    <!-- TELA INICIAL DE SELEÇÃO / CADASTRO DE ESCOLA -->
+    <div id="tela-escola" class="tela-escola-overlay">
+        <h1>ACOMPANHAMENTO DE FALTAS E ATIVIDADES</h1>
+        <p class="tela-escola-subtitulo">
+            Adicione uma escola para começar ou toque em uma escola já cadastrada abaixo.
+        </p>
+
+        <div class="escola-form-group">
+            <label for="input-nova-escola">Adicionar Escola:</label>
+            <div class="escola-nova-box">
+                <input type="text" id="input-nova-escola" placeholder="Ex: E.E. Dom Pedro II" onkeydown="if(event.key==='Enter') cadastrarEscola()">
+                <button type="button" class="btn-secondary" onclick="cadastrarEscola()">Adicionar Escola</button>
+            </div>
+        </div>
+
+        <div id="lista-escolas-botoes" style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;"></div>
+    </div>
+
+    <!-- SISTEMA PRINCIPAL (exibido após selecionar a escola) -->
+    <div id="sistema-principal" style="display: none;">
+
+        <div class="escola-banner-topo">
+            <div>Escola atual: <strong id="nome-escola-exibicao">Escola Padrão</strong></div>
+            <button type="button" class="btn-trocar-escola" onclick="voltarParaSelecaoEscola()">Trocar Escola</button>
+        </div>
+
+        <h1>ACOMPANHAMENTO DE FALTAS E ATIVIDADES</h1>
+
+        <!-- Abas de Navegação -->
+        <div class="nav-tabs">
+            <button type="button" class="tab-btn active" onclick="trocarAba('diario')">CHAMADA DIÁRIA</button>
+            <button type="button" class="tab-btn tab-nota-main" onclick="trocarAba('notas')">NOTAS</button>
+            <button type="button" class="tab-btn tab-historico-main" onclick="trocarAba('historico')">HISTÓRICO</button>
+            <button type="button" class="tab-btn tab-turmas-main" onclick="trocarAba('turmas')">🔒 TURMAS</button>
+        </div>
+
+        <!-- PAINEL DIÁRIO -->
+        <div id="painel-diario">
+            <div class="header-info">
+                <div>
+                    <label for="turma-select"><strong>Turma:</strong></label>
+                    <select id="turma-select"></select>
+                </div>
+                <div class="data-chamada-box">
+                    <label for="data-chamada"><strong>Data:</strong></label>
+                    <input type="date" id="data-chamada" onchange="aoAlterarDataChamada()">
+                    <span class="date-display" id="data-display"></span>
+                </div>
+                <div class="status-salvo" id="status-salvo-diario">Salvo no histórico</div>
+            </div>
+
+            <div class="instruction">MARQUE AS FALTAS, ATIVIDADES NÃO REALIZADAS E OCORRÊNCIAS DO DIA</div>
+            
+            <div class="legenda">
+                <strong>Legenda:</strong> 
+                <strong>F</strong> = Falta | 
+                <strong>FJ</strong> = Falta Justificada | 
+                <strong>N</strong> = Não Realizou Atividade | 
+                <strong>-</strong> = Indisciplina | 
+                <strong>+</strong> = Participação
+            </div>
+
+            <div class="student-list" id="student-list"></div>
+
+            <div class="output-section">
+                <h2>RELATÓRIO CONSOLIDADO DO DIA</h2>
+                <textarea id="texto-faltas" readonly placeholder="O relatório consolidado aparecerá aqui automaticamente..."></textarea>
+                
+                <div class="btn-group">
+                    <button type="button" onclick="copiarRelacao()">COPIAR RELATÓRIO</button>
+                    <button type="button" class="btn-danger" onclick="baixarPDFTabelaDiario()">BAIXAR PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAINEL RELATÓRIO (1ª a 4ª Etapa, Nota e Histórico) -->
+        <div id="painel-relatorio" style="display: none;">
+            <div class="sub-tabs" id="sub-tabs-notas">
+                <button type="button" class="sub-tab-btn active" onclick="trocarSubAba('1')">1ª Etapa</button>
+                <button type="button" class="sub-tab-btn" onclick="trocarSubAba('2')">2ª Etapa</button>
+                <button type="button" class="sub-tab-btn" onclick="trocarSubAba('3')">3ª Etapa</button>
+                <button type="button" class="sub-tab-btn" onclick="trocarSubAba('4')">4ª Etapa</button>
+                <button type="button" class="sub-tab-btn tab-nota" onclick="trocarSubAba('nota')">Nota</button>
+            </div>
+
+            <div class="header-info">
+                <div>
+                    <label for="turma-select-relatorio"><strong>Turma:</strong></label>
+                    <select id="turma-select-relatorio" onchange="atualizarPainelRelatorio()"></select>
+                </div>
+                <div class="periodo-box" id="filtro-periodo-box">
+                    <label for="data-inicio"><strong>De:</strong></label>
+                    <input type="date" id="data-inicio" onchange="aoAlterarPeriodoEtapa()">
+                    <label for="data-fim"><strong>Até:</strong></label>
+                    <input type="date" id="data-fim" onchange="aoAlterarPeriodoEtapa()">
+                </div>
+                <div class="periodo-box" id="filtro-historico-data-box" style="display: none;">
+                    <label for="filtro-historico-inicio"><strong>De:</strong></label>
+                    <input type="date" id="filtro-historico-inicio" onchange="renderizarTabelaHistorico()">
+                    <label for="filtro-historico-fim"><strong>Até:</strong></label>
+                    <input type="date" id="filtro-historico-fim" onchange="renderizarTabelaHistorico()">
+                    <button type="button" class="btn-mini btn-secondary" onclick="limparFiltroDataHistorico()">Todas as datas</button>
+                </div>
+            </div>
+
+            <!-- CONTEÚDO DAS ETAPAS (1ª a 4ª) -->
+            <div id="conteudo-etapa">
+                <div class="legenda" id="legenda-pontuacao-etapa">
+                    <strong>Critérios da Etapa (até 6,0 pts + Prova):</strong> 
+                    <strong>+2,0 pts</strong> Sem Atividade Não Realizada (N = 0) | 
+                    <strong>+2,0 pts</strong> Sem Indisciplina (- = 0) | 
+                    <strong>+2,0 pts</strong> Até 4 Faltas (F ≤ 4)<br>
+                    <strong>Regra de Participação (+):</strong> Cada <strong>+</strong> recebido anula <strong>1 N</strong>, <strong>1 Indisciplina (-)</strong> ou <strong>até 4 Faltas (F)</strong> na composição da nota.<br>
+                    <strong>Regra de Recuperação:</strong> A nota de recuperação só substitui a nota da etapa se for <strong>maior</strong> que a soma (Subtotal + Prova).
+                </div>
+
+                <div class="output-section">
+                    <h2 id="titulo-notas-etapa">LANÇAMENTO E RECUPERAÇÃO DA 1ª ETAPA</h2>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 12px; margin-top: 0;">
+                        Digite a nota da <strong>Prova</strong> e, se houver, da <strong>Recuperação</strong> de cada estudante. Tudo é salvo automaticamente no histórico e já é usado na aba <strong>Nota</strong>.
+                    </p>
+                    <div class="table-wrapper">
+                        <table class="notas-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 36px;">Nº</th>
+                                    <th class="col-nome">Estudante</th>
+                                    <th title="Total de Participações no período (usados/total)">Part. (+)</th>
+                                    <th title="2 pontos se N efetivo = 0">Ativ. (N)</th>
+                                    <th title="2 pontos se Indisciplina efetiva = 0">Indisc. (-)</th>
+                                    <th title="2 pontos se Faltas efetivas <= 4">Freq. (F)</th>
+                                    <th>Subtotal</th>
+                                    <th style="width: 78px;">Prova</th>
+                                    <th style="width: 82px;">Rec.</th>
+                                    <th style="width: 80px;">Total Etapa</th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-etapa"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="output-section">
+                    <h2 id="titulo-relatorio-etapa">RELATÓRIO DETALHADO - 1ª ETAPA</h2>
+                    <textarea id="texto-etapa" readonly placeholder="Selecione o período da etapa para gerar o relatório..."></textarea>
+                    
+                    <div class="btn-group">
+                        <button type="button" onclick="copiarRelatorioEtapa()">COPIAR RELATÓRIO DA ETAPA</button>
+                        <button type="button" class="btn-danger" onclick="baixarPDFTabelaEtapa()">BAIXAR PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTEÚDO DA CAIXA "NOTA" -->
+            <div id="conteudo-nota" style="display: none;">
+                <div class="output-section">
+                    <h2>CONSOLIDAÇÃO GERAL DE NOTAS (SOMA DAS 4 ETAPAS)</h2>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 12px; margin-top: 0;">
+                        Soma automática das notas obtidas na 1ª, 2ª, 3ª e 4ª Etapas (Critérios com abatimento de P + Prova de cada etapa).
+                    </p>
+                    <div class="table-wrapper">
+                        <table class="notas-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">Nº</th>
+                                    <th class="col-nome">Estudante</th>
+                                    <th>1ª Etapa</th>
+                                    <th>2ª Etapa</th>
+                                    <th>3ª Etapa</th>
+                                    <th>4ª Etapa</th>
+                                    <th>Soma Total</th>
+                                    <th>Média</th>
+                                    <th style="width: 115px;">Recuperação Final</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-nota-geral"></tbody>
+                        </table>
+                    </div>
+
+                    <h2 style="margin-top: 20px;">RELATÓRIO CONSOLIDADO DE NOTAS</h2>
+                    <textarea id="texto-nota-geral" readonly></textarea>
+
+                    <div class="btn-group">
+                        <button type="button" onclick="copiarRelatorioNotaGeral()">COPIAR NOTAS CONSOLIDADAS</button>
+                        <button type="button" class="btn-danger" onclick="baixarPDFTabelaNotaGeral()">BAIXAR PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTEÚDO DA CAIXA "HISTÓRICO" -->
+            <div id="conteudo-historico" style="display: none;">
+                <div class="output-section">
+                    <h2>HISTÓRICO DETALHADO DE ACOMPANHAMENTO SALVAS</h2>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 12px; margin-top: 0;">
+                        Detalhamento completo dos estudantes por data registrada, edição direta e backup do histórico.
+                    </p>
+
+                    <div class="historico-lista" id="lista-historico-detalhado"></div>
+
+                    <h2 style="margin-top: 15px;">TEXTO CONSOLIDADO DO HISTÓRICO</h2>
+                    <textarea id="texto-historico-detalhado" readonly placeholder="Nenhum registro salvo no histórico para esta turma."></textarea>
+
+                    <div class="btn-group">
+                        <button type="button" onclick="copiarHistoricoDetalhado()">COPIAR HISTÓRICO DETALHADO</button>
+                        <button type="button" class="btn-danger" onclick="baixarPDFTabelaHistorico()">BAIXAR PDF</button>
+                        <button type="button" class="btn-secondary" onclick="exportarHistoricoBackup()">EXPORTAR BACKUP (.JSON)</button>
+                        <button type="button" onclick="document.getElementById('input-importar-backup').click()">IMPORTAR BACKUP (.JSON)</button>
+                        <input type="file" id="input-importar-backup" accept=".json" style="display: none;" onchange="importarHistoricoBackup(event)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAINEL EXCLUSIVO DE GERENCIAMENTO DE TURMAS -->
+        <div id="painel-turmas" style="display: none;">
+            <div class="aviso-trava">
+                <strong>🔒 SISTEMA BLOQUEADO PARA OUTRAS ALTERAÇÕES:</strong> Por segurança, as regras de pontuação, cálculos de etapas, recuperação, relatórios, PDFs e alertas automáticos estão travados. Esta é a <strong>única</strong> área liberada para alterar turmas e listas de estudantes ao longo dos anos letivos.
+            </div>
+
+            <div class="output-section">
+                <h2>1. EDITAR OU EXCLUIR TURMA EXISTENTE</h2>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
+                    <label for="turma-select-edicao"><strong>Selecione a Turma:</strong></label>
+                    <select id="turma-select-edicao" onchange="carregarAlunosParaEdicao()"></select>
+                    <button type="button" class="btn-mini btn-danger" onclick="excluirTurmaSelecionada()">Excluir Turma</button>
+                </div>
+                <label for="textarea-editar-alunos" style="font-size: 13px; color: #555; display: block; margin-bottom: 6px;">
+                    Coloque <strong>um nome de estudante por linha</strong> (linhas em branco serão ignoradas):
+                </label>
+                <textarea id="textarea-editar-alunos" style="height: 260px;" placeholder="Digite ou cole os nomes dos estudantes, um por linha..."></textarea>
+                <div class="btn-group">
+                    <button type="button" class="btn-warning" onclick="salvarAlteracoesTurma()">SALVAR ALTERAÇÕES DA TURMA</button>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <h2>2. CRIAR TURMA</h2>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <input type="text" id="input-nova-turma" placeholder="Ex: 9º A" style="flex: 1; min-width: 200px;">
+                    <button type="button" class="btn-secondary" style="flex: unset; min-width: 180px;" onclick="criarNovaTurma()">CRIAR TURMA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ALERTA WHATSAPP -->
+    <div id="modal-alerta-whatsapp" class="whatsapp-alerta-overlay" style="display: none;">
+        <div class="whatsapp-alerta-card">
+            <h3 id="whatsapp-alerta-titulo">Alerta #1 pronto para WhatsApp</h3>
+            <div id="whatsapp-alerta-preview" class="whatsapp-alerta-preview"></div>
+            <div class="whatsapp-alerta-actions">
+                <a id="whatsapp-alerta-link" class="btn-whatsapp" href="#" target="_blank" rel="noopener" onclick="concluirAlertaWhatsApp(true)">Enviar no WhatsApp</a>
+                <button type="button" class="btn-secondary" style="min-width: 120px; flex: unset;" onclick="concluirAlertaWhatsApp(false)">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const alertasEmEnvio = new Set();
+
+        /* =========================================================
+           GERENCIAMENTO DE ESCOLAS E ISOLAMENTO DE DADOS
+           ========================================================= */
+        function carregarEscolasSalvas() {
+            const salvo = localStorage.getItem(SISTEMA_CONFIG.CHAVE_STORAGE_ESCOLAS);
+            if (salvo) {
+                try {
+                    const lista = JSON.parse(salvo);
+                    if (Array.isArray(lista)) {
+                        return lista.filter(nome => nome && nome !== SISTEMA_CONFIG.ESCOLA_PADRAO);
+                    }
+                } catch (e) {}
+            }
+            return [];
+        }
+
+        let escolas = carregarEscolasSalvas();
+        let escolaAtual = localStorage.getItem(SISTEMA_CONFIG.CHAVE_STORAGE_ESCOLA_ATUAL) || "";
+        if (escolaAtual && !escolas.includes(escolaAtual)) escolaAtual = escolas[0] || "";
+
+        function persistirEscolas() {
+            localStorage.setItem(SISTEMA_CONFIG.CHAVE_STORAGE_ESCOLAS, JSON.stringify(escolas));
+        }
+
+        function getPrefixoEscola() {
+            if (!escolaAtual || escolaAtual === SISTEMA_CONFIG.ESCOLA_PADRAO) return "";
+            const slug = escolaAtual.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+            return `esc_${slug}_`;
+        }
+
+        function chaveEscola(chaveBase) {
+            return `${getPrefixoEscola()}${chaveBase}`;
+        }
+
+        function popularSelectEscolas() {
+            const container = document.getElementById('lista-escolas-botoes');
+            if (!container) return;
+            container.innerHTML = '';
+            escolas.forEach(nome => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn-entrar-escola';
+                btn.style.marginTop = '0';
+                btn.innerText = nome;
+                btn.onclick = () => {
+                    ativarEscola(nome);
+                    mostrarToast(`Bem-vindo(a) à escola: ${nome}`);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function ativarEscola(nomeEscola) {
+            escolaAtual = nomeEscola;
+            localStorage.setItem(SISTEMA_CONFIG.CHAVE_STORAGE_ESCOLA_ATUAL, escolaAtual);
+            document.getElementById('nome-escola-exibicao').innerText = escolaAtual;
+            document.getElementById('tela-escola').style.display = 'none';
+            document.getElementById('sistema-principal').style.display = 'block';
+
+            turmas = carregarTurmasSalvas();
+            turmaAtual = Object.keys(turmas)[0] || "";
+            popularSelectsTurmas();
+            carregarAlunosParaEdicao();
+            configurarData();
+            renderizarListaAlunos();
+            trocarAba('diario');
+        }
+
+        function cadastrarEscola() {
+            const input = document.getElementById('input-nova-escola');
+            const nomeNova = input.value.trim();
+            if (!nomeNova) {
+                mostrarToast("Digite o nome da nova escola.");
+                return;
+            }
+            if (escolas.includes(nomeNova)) {
+                mostrarToast(`A escola "${nomeNova}" já foi adicionada.`);
+                return;
+            }
+            escolas.push(nomeNova);
+            persistirEscolas();
+            input.value = "";
+            popularSelectEscolas();
+            mostrarToast(`Escola "${nomeNova}" adicionada!`);
+        }
+
+        function voltarParaSelecaoEscola() {
+            popularSelectEscolas();
+            document.getElementById('sistema-principal').style.display = 'none';
+            document.getElementById('tela-escola').style.display = 'block';
+        }
+
+        /* =========================================================
+           ÚNICA ÁREA MUTÁVEL DO SISTEMA: DADOS DAS TURMAS
+           ========================================================= */
+        const TURMAS_PADRAO = Object.freeze({
+            "7º A": Object.freeze([
+                "ADRIELLY HELOISA DA SILVA MEDEIROS", "ANA CAROLINA DA SILVA SANTOS", "ANA VITORIA CAVALCANTE LUIS", "ANA VITORIA NASCIMENTO PAULINO", "ANDERSON GABRIEL FARIAS DE FRANÇA", "APARECIDO MANOEL S. DOS SANTOS", "BERNARDO ALVES RICARDO GOMES", "DANIEL LINO DA SILVA", "DANIELLY HELOISA DA SILVA MEDEIROS", "DAYANE GOMES DE SOUZA", "ELLOISY LIRA CAVALCANTE", "EMANOELE GEOVANA DA R. OLIVEIRA", "FABIO MENEZES DE FRANÇA", "GABRIEL EVANGELISTA VASCONCELOS", "GRAÇA ARIELY DOS SANTOS LIMA", "ÍTALA RIKELLY DOS SANTOS SANTANA", "JARDEL TENÓRIO DE SOUZA", "JOÃO LUCAS SANTOS FERRAZ", "JOSÉ GUILHERMY DE OLIVEIRA SANTOS", "JOSÉ WELLINTON R. DOS SANTOS", "LAURA MIKAELLA DA ROCHA SILVA", "LEANDRO LIOMAR DOS SANTOS FRANÇA", "MARIA ARIELE B. DA CONCEIÇÃO", "MARIA BEATRIZ RODRIGUES DA SILVA", "MARIA GABRIELA BEZERRA SANTOS", "MATHEUS DOS SANTOS SILVA", "MAYCON GUILHERME DOS S. MENESES", "NICOLE BEZERRA DA SILVA SANTOS", "RAI QUERINO DOS SANTOS", "REMILLY LETICYA NOGUEIRA DA SILVA", "SAMUEL PEDRO FERREIRA DOS SANTOS", "WALLACY ANTONIO SILVA DE MEDEIROS"
+            ]),
+            "7º B": Object.freeze([
+                "ANTONY GABRIEL LIMA DOS SANTOS", "BERNARDO TORQUARTO MEDEIROS", "BRENO GABRIEL ALVES DE MOURA", "BRUNA AUGUSTA DA SILVA", "CARLOS GABRIEL CESAR FARIAS", "CARLOS HENRIQUE RODRIGUES SILVA SANTOS", "HYAGOR CLIVILAN VIEIRA MORAIS SANTOS", "ISABELLY VITÓRIA DE SOUZA", "JOÃO MIGUEL SOARES ALEXANDRE", "JOSÉ APARECIDO LEANDRO DOS SANTOS", "JOSÉ CÍCERO BARBOSA DOS SANTOS", "JOSÉ PABLO HENRIQUE SANTOS LIRA", "JOSÉ SAMUEL NUNES DOS SANTOS", "KAUAN KELVYN RODRIGUES DOS SANTOS", "KETHELLY VITÓRIA FERREIRA DOS SANTOS", "LAVINE LOHANY SILVA VITAL", "LUAN MACHADO DOS SANTOS", "MARIA APARECIDA DA SILVA", "MARIA CLARA DE OLIVEIRA SOUZA", "MARIA EDUARDA PEREIRA DA SILVA", "MARIA JAMILE DOS SANTOS FARIAS", "MARIA JOANA MARTINS DE FARIAS", "NÍCKOLAS GABRIEL DOS SANTOS SILVA", "PEDRO HENRIQUE DA SOILVA SANTOS", "RAFAEL DOS SANTOS", "SABRINA ALEXANDRE BARBOSA", "SOFIA GABRIELA FERREIRA DOS SANTOS", "THALLYS GABRIEL SOARES DE LIMA", "VIVIAN LARYSSA OLIVEIRA DOS SANTOS", "YASMIN VITÓRIA DA SILVA SANTOS", "MARIA EDUARDA ANTÔNIA DA SILVA"
+            ]),
+            "8º A": Object.freeze([
+                "ANA CLARA DOS SANTOS FARIAS", "ANA JULIA GERMANO DOS SANTOS", "ARTHUR FERREIRA DA SILVA LIMA", "ARTHUR RUBENS DA SILVA", "ARTHUR RUBENS BARBOSA DA SILVA", "EDUARDO BERNARDO DOS SANTOS", "FÁBIO MIGUEL DE FARIAS SATOS", "ISAC FERREIRA CAVALCANTE", "ISMAEL YURI TEIXIERA ARAÚJO", "IURI TENORIO MILITÃO", "JENIFFER WERYCA NUNES DOS SANTOS", "JENIFY ANJOS DOS SANTOS", "JONATHA DA SILVA SANTOS DOMINGOS", "JOSÉ PAULO DA SILVA SANTOS", "LUCAS CANDIDO SANTOS DA SILVA", "LUCAS VENICIUS BARBOSA DOS SANTOS", "MARIA JULIA DE ARAUJO SANTOS", "MARIA VITORIA DOS SANTOS", "NATHIELLY CRUS DOS SANTOS", "NICOLAS SANTOS", "NICOLE FERNANDA DA SILVA SANTANA", "RHYLBERTY KAUÃ CAVALCANTE ALVES", "RODRIGO BORGES DA SILVA", "RUAN DOS SANTOS BEZERRA", "RUAN GUILHERME DE MACEDO LIMA", "SAMUEL RUMMENING OLIVEIRA LIMA", "THASSILLA BEATRIZ BARBOSA DE ANDRADE", "VENICIUS DA SILVA SANTOS", "ANTONY KAUA SILVA DE LIMA (MAT.: 16/04)", "GUSTAVO PEREIRA TAVARES"
+            ]),
+            "8º B": Object.freeze([
+                "ANA BEATRIZ DOS SANTOS ARAÚJO", "ANA JULIA ALVES DOS SANTOS", "ANDRIELLY KELLY PORFIRIO BRITO DOS SANTOS", "ANTONNY RAFEL CARDOSO DOS SANTOS", "CARLOS EDUARDO GONÇALVES SOUZA", "EDSON RAFAEL SILVA LIMA", "GABRIEL FARIAS DAMASCENO", "GENISON NUNES NETO", "HUGO VINICIUS DE OLIVEIRA SALES", "ISABELLE PATRICIA SILVA DE ASSIS", "JALWELY ZITA OLIVEIRA DA SILVA", "JOÃO GUILHERME RODRIGUES DOS SANTOS", "JOÃO PEDRO DA SILVA SANTOS", "JOÃO VICTOR DA SILVA SANTOS", "JOÃO VITOR BISPO DE FREITAS", "JOÃO VITOR DE SOUZA ARAÚJO", "JOSÉ RODRIGUES FELIX DA SILVA", "LAURA DE SOUZA NOBRE", "LUAN FIRMINO DE FARIAS", "LUIZ GUSTAVO CARDOSO EVANGELISTA", "LUIZA EMILLY FARIAS DOS SANTOS NUNES", "MAISA SANTOS DAMASCENO", "MARIA CLARA MACIEL BARBOSA", "MARIA LETICIA SILVA DOS SANTOS", "MARIA VITÓRIA SILVA DOS SANTOS", "MARIA YASMIN FLORENTINO DOS SILVA", "MICAELY ALEXANDRE SOARES DAMASCENO", "SARA LAVÍNIA DA SILVA SANTOS", "SOPHIA EMANUELLY DE LIMA", "WALACE MARTINS DOS SANTOS", "YCÁRO VINÍCIUS DE OLIVEIRA SILVA", "YURI PEREIRA DA SILVA"
+            ])
+        });
+
+        function carregarTurmasSalvas() {
+            const salvo = localStorage.getItem(chaveEscola(SISTEMA_CONFIG.CHAVE_STORAGE_TURMAS));
+            if (salvo) {
+                try {
+                    const parsed = JSON.parse(salvo);
+                    if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+                        return parsed;
+                    }
+                } catch (e) {}
+            }
+            if (escolaAtual === SISTEMA_CONFIG.ESCOLA_PADRAO) {
+                const copia = {};
+                Object.keys(TURMAS_PADRAO).forEach(k => {
+                    copia[k] = [...TURMAS_PADRAO[k]];
+                });
+                return copia;
+            }
+            return { "Turma Exemplo": [] };
+        }
+
+        let turmas = carregarTurmasSalvas();
+
+        function persistirTurmas() {
+            localStorage.setItem(chaveEscola(SISTEMA_CONFIG.CHAVE_STORAGE_TURMAS), JSON.stringify(turmas));
+        }
+
+        function popularSelectsTurmas() {
+            const nomesTurmas = Object.keys(turmas);
+            if (nomesTurmas.length === 0) return;
+
+            if (!turmas[turmaAtual]) {
+                turmaAtual = nomesTurmas[0];
+            }
+
+            const ids = ['turma-select', 'turma-select-relatorio', 'turma-select-edicao'];
+            ids.forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                const valorAnterior = select.value;
+                select.innerHTML = '';
+                nomesTurmas.forEach(nome => {
+                    const opt = document.createElement('option');
+                    opt.value = nome;
+                    opt.innerText = nome;
+                    select.appendChild(opt);
+                });
+                if (turmas[valorAnterior]) {
+                    select.value = valorAnterior;
+                } else {
+                    select.value = turmaAtual;
+                }
+            });
+        }
+
+        function carregarAlunosParaEdicao() {
+            const select = document.getElementById('turma-select-edicao');
+            const textarea = document.getElementById('textarea-editar-alunos');
+            if (!select || !textarea) return;
+            const turmaSelecionada = select.value;
+            const lista = turmas[turmaSelecionada] || [];
+            textarea.value = lista.join('\n');
+        }
+
+        function salvarAlteracoesTurma() {
+            const turmaSelecionada = document.getElementById('turma-select-edicao').value;
+            const texto = document.getElementById('textarea-editar-alunos').value;
+            const novaLista = texto
+                .split('\n')
+                .map(nome => nome.trim())
+                .filter(nome => nome.length > 0);
+
+            if (novaLista.length === 0) {
+                mostrarToast("A turma precisa ter pelo menos 1 estudante.");
+                return;
+            }
+
+            turmas[turmaSelecionada] = novaLista;
+            persistirTurmas();
+            popularSelectsTurmas();
+            if (turmaAtual === turmaSelecionada) {
+                renderizarListaAlunos();
+            }
+            mostrarToast(`Lista da turma "${turmaSelecionada}" atualizada (${novaLista.length} estudantes)!`);
+        }
+
+        function criarNovaTurma() {
+            const input = document.getElementById('input-nova-turma');
+            const nomeNova = input.value.trim();
+            if (!nomeNova) {
+                mostrarToast("Digite o nome da nova turma.");
+                return;
+            }
+            if (turmas[nomeNova]) {
+                mostrarToast(`A turma "${nomeNova}" já existe nesta escola.`);
+                return;
+            }
+            turmas[nomeNova] = [];
+            persistirTurmas();
+            input.value = "";
+            popularSelectsTurmas();
+            document.getElementById('turma-select-edicao').value = nomeNova;
+            carregarAlunosParaEdicao();
+            mostrarToast(`Turma "${nomeNova}" criada! Adicione os estudantes acima.`);
+        }
+
+        function excluirTurmaSelecionada() {
+            const nomes = Object.keys(turmas);
+            if (nomes.length <= 1) {
+                mostrarToast("Não é possível excluir a única turma desta escola.");
+                return;
+            }
+            const turmaSelecionada = document.getElementById('turma-select-edicao').value;
+            if (!confirm(`Deseja realmente excluir a turma "${turmaSelecionada}"? (Os registros históricos antigos continuarão salvos no navegador.)`)) {
+                return;
+            }
+            delete turmas[turmaSelecionada];
+            persistirTurmas();
+            popularSelectsTurmas();
+            carregarAlunosParaEdicao();
+            renderizarListaAlunos();
+            mostrarToast(`Turma "${turmaSelecionada}" removida.`);
+        }
+
+        let turmaAtual = Object.keys(turmas)[0] || "";
+        let dataChamadaAtual = "";
+        let subAbaAtual = "1";
+        let faltosos = [];
+        let faltasJustificadas = [];
+        let naoRealizados = [];
+        let atrapalharam = [];
+        let participacoes = [];
+
+        /* =========================================================
+           ALERTAS AUTOMÁTICOS (TRAVADO)
+           ========================================================= */
+        const filaAlertasWhatsApp = [];
+        let alertaWhatsAppAtivo = null;
+
+        function exibirProximoAlertaWhatsApp() {
+            if (alertaWhatsAppAtivo || filaAlertasWhatsApp.length === 0) return;
+            alertaWhatsAppAtivo = filaAlertasWhatsApp.shift();
+
+            const modal = document.getElementById('modal-alerta-whatsapp');
+            const titulo = document.getElementById('whatsapp-alerta-titulo');
+            const preview = document.getElementById('whatsapp-alerta-preview');
+            const link = document.getElementById('whatsapp-alerta-link');
+
+            // Salva imediatamente o estado do alerta gerado para que o próximo dia já conte como próximo número (#2, #3...)
+            localStorage.setItem(alertaWhatsAppAtivo.chaveAlerta, JSON.stringify(alertaWhatsAppAtivo.estadoAtual));
+            titulo.innerText = `Alerta #${alertaWhatsAppAtivo.numeroAlerta} - ${alertaWhatsAppAtivo.estudante}`;
+            preview.innerText = alertaWhatsAppAtivo.mensagem;
+            link.href = `https://wa.me/${SISTEMA_CONFIG.WHATSAPP_DESTINO}?text=${encodeURIComponent(alertaWhatsAppAtivo.mensagem)}`;
+            modal.style.display = 'flex';
+        }
+
+        function concluirAlertaWhatsApp(enviado) {
+            if (alertaWhatsAppAtivo) {
+                localStorage.setItem(alertaWhatsAppAtivo.chaveAlerta, JSON.stringify(alertaWhatsAppAtivo.estadoAtual));
+                if (enviado) {
+                    mostrarToast(`📲 Alerta #${alertaWhatsAppAtivo.numeroAlerta} aberto no WhatsApp: ${alertaWhatsAppAtivo.estudante}`);
+                }
+                atualizarBotoesAlertaDiario();
+                const painelRelatorio = document.getElementById('painel-relatorio');
+                const turmaRel = document.getElementById('turma-select-relatorio').value;
+                if (painelRelatorio && painelRelatorio.style.display !== 'none' && ['1','2','3','4'].includes(subAbaAtual)) {
+                    atualizarBotoesAlertaEtapa(turmaRel, subAbaAtual);
+                }
+            }
+            document.getElementById('modal-alerta-whatsapp').style.display = 'none';
+            alertaWhatsAppAtivo = null;
+            if (filaAlertasWhatsApp.length > 0) {
+                setTimeout(exibirProximoAlertaWhatsApp, 250);
+            }
+        }
+
+        function montarDadosAlerta(turma, etapa, estudante, dadosAluno) {
+            const totalFaltas = dadosAluno.faltas.length;
+            const totalN = dadosAluno.naoRealizou.length;
+            const totalIndisciplina = dadosAluno.atrapalhou.length;
+
+            const atingiuRegra =
+                totalFaltas > SISTEMA_CONFIG.LIMITE_FALTAS_CRITERIO ||
+                (totalN > 0 && totalIndisciplina > 0) ||
+                totalN >= 2 ||
+                totalIndisciplina >= 2;
+            if (!atingiuRegra) return null;
+
+            const chaveAlerta = chaveEscola(`ultimo_alerta_${turma}_etapa_${etapa}_${estudante}`);
+            const datasUnicasNI = Array.from(new Set([
+                ...dadosAluno.naoRealizou,
+                ...dadosAluno.atrapalhou
+            ])).sort();
+
+            const ultimoRegistroRaw = localStorage.getItem(chaveAlerta);
+            let numeroAlerta = 1;
+            let faltasAnterior = 0;
+            let nAnterior = 0;
+            let indAnterior = 0;
+            let pendente = true;
+
+            const datasUnicasTodas = Array.from(new Set([
+                ...dadosAluno.faltas,
+                ...dadosAluno.naoRealizou,
+                ...dadosAluno.atrapalhou
+            ])).sort();
+
+            if (ultimoRegistroRaw) {
+                try {
+                    const ultimo = JSON.parse(ultimoRegistroRaw);
+                    faltasAnterior = ultimo.faltas || 0;
+                    nAnterior = ultimo.naoRealizou || 0;
+                    indAnterior = ultimo.indisciplina || 0;
+
+                    const aumentouFaltas = totalFaltas > faltasAnterior;
+                    const aumentouN = totalN > nAnterior;
+                    const aumentouInd = totalIndisciplina > indAnterior;
+                    const datasAnterioresTodas = ultimo.datasTodas || ultimo.datasNI || [];
+                    const temNovaData = datasUnicasTodas.some(d => !datasAnterioresTodas.includes(d));
+
+                    if (!aumentouFaltas && !aumentouN && !aumentouInd && !temNovaData) {
+                        numeroAlerta = ultimo.numeroAlerta || 1;
+                        pendente = false;
+                    } else {
+                        numeroAlerta = (ultimo.numeroAlerta || 1) + 1;
+                        pendente = true;
+                    }
+                } catch (e) {}
+            }
+
+            const novasFaltas = Math.max(0, totalFaltas - faltasAnterior);
+            const novosN = Math.max(0, totalN - nAnterior);
+            const novosInd = Math.max(0, totalIndisciplina - indAnterior);
+
+            const formatarAcumulado = (total, anterior, novo) => {
+                if (numeroAlerta > 1 && novo > 0) {
+                    return `${total} (${anterior} já existente(s) + ${novo} nova(s))`;
+                }
+                return `${total}`;
+            };
+
+            const resumoAcumulado = `ESCOLA: ${escolaAtual}
+TURMA: ${turma} | ${etapa}ª Etapa
+ESTUDANTE: ${estudante}
+ACUMULADO NA ETAPA:
+• FALTAS (F): ${formatarAcumulado(totalFaltas, faltasAnterior, novasFaltas)}
+• NÃO REALIZOU ATIVIDADE (N): ${formatarAcumulado(totalN, nAnterior, novosN)}
+• INDISCIPLINA (-): ${formatarAcumulado(totalIndisciplina, indAnterior, novosInd)}`;
+
+            const mensagemWhatsApp = `*ALERTA DE DESEMPENHO ESCOLAR #${numeroAlerta}*
+
+${resumoAcumulado}
+
+${SISTEMA_CONFIG.MENSAGEM_ALERTA}
+
+Contamos com a sua parceria e aguardamos sua presença!`;
+
+            const estadoAtual = {
+                faltas: totalFaltas,
+                naoRealizou: totalN,
+                indisciplina: totalIndisciplina,
+                datasNI: datasUnicasNI,
+                datasTodas: datasUnicasTodas,
+                numeroAlerta: numeroAlerta
+            };
+
+            return { chaveAlerta, numeroAlerta, estudante, mensagem: mensagemWhatsApp, estadoAtual, pendente, etapa };
+        }
+
+        function obterEtapaPorData(turma, dataISO) {
+            const etapas = ['1', '2', '3', '4'];
+            for (const etapa of etapas) {
+                const salvoPeriodo = localStorage.getItem(chaveEscola(`periodo_${turma}_etapa_${etapa}`));
+                const padrao = getPeriodoPadraoEtapa(etapa);
+                let dataInicio = padrao.inicio;
+                let dataFim = padrao.fim;
+                if (salvoPeriodo) {
+                    try {
+                        const obj = JSON.parse(salvoPeriodo);
+                        if (obj.inicio) dataInicio = obj.inicio;
+                        if (obj.fim) dataFim = obj.fim;
+                    } catch (e) {}
+                }
+                if ((!dataInicio || dataISO >= dataInicio) && (!dataFim || dataISO <= dataFim)) {
+                    return etapa;
+                }
+            }
+            return '1';
+        }
+
+        function abrirModalAlertaManual(turma, etapa, estudante) {
+            const { resultados } = calcularEtapaTurma(turma, etapa);
+            const item = resultados.find(r => r.aluno === estudante);
+            if (!item) return;
+            const info = montarDadosAlerta(turma, etapa, estudante, item.dados);
+            if (!info) {
+                mostrarToast("Este estudante não possui alerta ativo nesta etapa.");
+                return;
+            }
+            alertaWhatsAppAtivo = null;
+            filaAlertasWhatsApp.length = 0;
+            filaAlertasWhatsApp.push(info);
+            exibirProximoAlertaWhatsApp();
+        }
+
+        function criarBotaoAlertaAluno(turma, etapa, estudante, dadosAluno) {
+            const info = montarDadosAlerta(turma, etapa, estudante, dadosAluno);
+            if (!info) return null;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            if (info.pendente) {
+                btn.className = 'btn-alerta-aluno' + (info.numeroAlerta > 1 ? ' novo-criterio' : '');
+                btn.title = `Alerta #${info.numeroAlerta} (${etapa}ª Etapa) atualizado — clique para enviar no WhatsApp`;
+                btn.innerHTML = info.numeroAlerta > 1
+                    ? `🔔 Alerta #${info.numeroAlerta}`
+                    : `📲 Alerta #${info.numeroAlerta}`;
+            } else {
+                btn.className = 'btn-alerta-aluno enviado';
+                btn.title = `Alerta #${info.numeroAlerta} (${etapa}ª Etapa) já enviado — clique para reenviar no WhatsApp`;
+                btn.innerHTML = `✅ Alerta #${info.numeroAlerta}`;
+            }
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                abrirModalAlertaManual(turma, etapa, estudante);
+            };
+            return btn;
+        }
+
+        function atualizarBotoesAlertaEtapa(turma, etapa) {
+            // Alerta removido da aba Notas
+        }
+
+        function atualizarBotoesAlertaDiario() {
+            if (!turmaAtual || !turmas[turmaAtual]) return;
+            const etapa = obterEtapaPorData(turmaAtual, dataChamadaAtual || getDataHojeISO());
+            const { resultados } = calcularEtapaTurma(turmaAtual, etapa);
+            const mapa = {};
+            resultados.forEach(item => { mapa[item.aluno] = item.dados; });
+
+            (turmas[turmaAtual] || []).forEach((aluno, index) => {
+                const slot = document.getElementById(`alerta-slot-${index}`);
+                if (!slot) return;
+                slot.innerHTML = '';
+                const dados = mapa[aluno];
+                if (dados) {
+                    const btn = criarBotaoAlertaAluno(turmaAtual, etapa, aluno, dados);
+                    if (btn) slot.appendChild(btn);
+                }
+            });
+        }
+
+        function verificarEDispararAlerta(turma, etapa, estudante, dadosAluno) {
+            const totalFaltas = dadosAluno.faltas.length;
+            const totalN = dadosAluno.naoRealizou.length;
+            const totalIndisciplina = dadosAluno.atrapalhou.length;
+
+            const atingiuRegra =
+                totalFaltas > SISTEMA_CONFIG.LIMITE_FALTAS_CRITERIO ||
+                (totalN > 0 && totalIndisciplina > 0) ||
+                totalN >= 2 ||
+                totalIndisciplina >= 2;
+            if (!atingiuRegra) return;
+
+            const chaveAlerta = chaveEscola(`ultimo_alerta_${turma}_etapa_${etapa}_${estudante}`);
+            if (alertasEmEnvio.has(chaveAlerta)) return;
+
+            const datasUnicasNI = Array.from(new Set([
+                ...dadosAluno.naoRealizou,
+                ...dadosAluno.atrapalhou
+            ])).sort();
+
+            const ultimoRegistroRaw = localStorage.getItem(chaveAlerta);
+            let numeroAlerta = 1;
+            let faltasAnterior = 0;
+            let nAnterior = 0;
+            let indAnterior = 0;
+
+            const datasUnicasTodas = Array.from(new Set([
+                ...dadosAluno.faltas,
+                ...dadosAluno.naoRealizou,
+                ...dadosAluno.atrapalhou
+            ])).sort();
+
+            if (ultimoRegistroRaw) {
+                try {
+                    const ultimo = JSON.parse(ultimoRegistroRaw);
+                    faltasAnterior = ultimo.faltas || 0;
+                    nAnterior = ultimo.naoRealizou || 0;
+                    indAnterior = ultimo.indisciplina || 0;
+
+                    const aumentouFaltas = totalFaltas > faltasAnterior;
+                    const aumentouN = totalN > nAnterior;
+                    const aumentouInd = totalIndisciplina > indAnterior;
+                    const datasAnterioresTodas = ultimo.datasTodas || ultimo.datasNI || [];
+                    const temNovaData = datasUnicasTodas.some(d => !datasAnterioresTodas.includes(d));
+
+                    if (!aumentouFaltas && !aumentouN && !aumentouInd && !temNovaData) return;
+
+                    numeroAlerta = (ultimo.numeroAlerta || 1) + 1;
+                } catch (e) {}
+            }
+
+            const novasFaltas = Math.max(0, totalFaltas - faltasAnterior);
+            const novosN = Math.max(0, totalN - nAnterior);
+            const novosInd = Math.max(0, totalIndisciplina - indAnterior);
+
+            const formatarAcumulado = (total, anterior, novo) => {
+                if (numeroAlerta > 1 && novo > 0) {
+                    return `${total} (${anterior} já existente(s) + ${novo} nova(s))`;
+                }
+                return `${total}`;
+            };
+
+            const resumoAcumulado = `ESCOLA: ${escolaAtual}
+TURMA: ${turma} | ${etapa}ª Etapa
+ESTUDANTE: ${estudante}
+ACUMULADO NA ETAPA:
+• FALTAS (F): ${formatarAcumulado(totalFaltas, faltasAnterior, novasFaltas)}
+• NÃO REALIZOU ATIVIDADE (N): ${formatarAcumulado(totalN, nAnterior, novosN)}
+• INDISCIPLINA (-): ${formatarAcumulado(totalIndisciplina, indAnterior, novosInd)}`;
+
+            const mensagemWhatsApp = `*ALERTA DE DESEMPENHO ESCOLAR #${numeroAlerta}*
+
+${resumoAcumulado}
+
+${SISTEMA_CONFIG.MENSAGEM_ALERTA}
+
+Contamos com a sua parceria e aguardamos sua presença!`;
+
+            const estadoAtual = {
+                faltas: totalFaltas,
+                naoRealizou: totalN,
+                indisciplina: totalIndisciplina,
+                datasNI: datasUnicasNI,
+                datasTodas: datasUnicasTodas,
+                numeroAlerta: numeroAlerta
+            };
+
+            const jaNaFila =
+                (alertaWhatsAppAtivo && alertaWhatsAppAtivo.chaveAlerta === chaveAlerta && alertaWhatsAppAtivo.numeroAlerta === numeroAlerta) ||
+                filaAlertasWhatsApp.some(item => item.chaveAlerta === chaveAlerta && item.numeroAlerta === numeroAlerta);
+
+            if (!jaNaFila) {
+                filaAlertasWhatsApp.push({
+                    chaveAlerta,
+                    numeroAlerta,
+                    estudante,
+                    mensagem: mensagemWhatsApp,
+                    estadoAtual
+                });
+                exibirProximoAlertaWhatsApp();
+            }
+        }
+
+        function verificarAlertasDaTurma(turma, dataISO) {
+            const etapas = ['1', '2', '3', '4'];
+            for (const etapa of etapas) {
+                const { dataInicio, dataFim, resultados } = calcularEtapaTurma(turma, etapa);
+                if (dataISO && ((dataInicio && dataISO < dataInicio) || (dataFim && dataISO > dataFim))) {
+                    continue;
+                }
+                resultados.forEach(item => {
+                    verificarEDispararAlerta(turma, etapa, item.aluno, item.dados);
+                });
+                const painelRelatorio = document.getElementById('painel-relatorio');
+                if (painelRelatorio && painelRelatorio.style.display !== 'none' && subAbaAtual === etapa) {
+                    atualizarBotoesAlertaEtapa(turma, etapa);
+                }
+            }
+            atualizarBotoesAlertaDiario();
+        }
+
+        /* =========================================================
+           DATAS E NAVEGAÇÃO
+           ========================================================= */
+        function getDataHojeISO() {
+            const d = new Date();
+            const ano = d.getFullYear();
+            const mes = String(d.getMonth() + 1).padStart(2, '0');
+            const dia = String(d.getDate()).padStart(2, '0');
+            return `${ano}-${mes}-${dia}`;
+        }
+
+        function formatarDataBR(isoDate) {
+            if (!isoDate) return "";
+            const [ano, mes, dia] = isoDate.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        function getDiaSemanaPorISO(isoDate) {
+            if (!isoDate) return "";
+            const diasSemana = ['DOMINGO', 'SEGUNDA-FEIRA', 'TERÇA-FEIRA', 'QUARTA-FEIRA', 'QUINTA-FEIRA', 'SEXTA-FEIRA', 'SÁBADO'];
+            const [ano, mes, dia] = isoDate.split('-').map(Number);
+            const dt = new Date(ano, mes - 1, dia);
+            return diasSemana[dt.getDay()];
+        }
+
+        function atualizarExibicaoDataChamada() {
+            const diaSemana = getDiaSemanaPorISO(dataChamadaAtual);
+            document.getElementById('data-display').innerText = `${diaSemana}`;
+        }
+
+        function configurarData() {
+            dataChamadaAtual = getDataHojeISO();
+            document.getElementById('data-chamada').value = dataChamadaAtual;
+            atualizarExibicaoDataChamada();
+        }
+
+        // Inicializa a tela de seleção de escola antes da abertura do sistema
+        popularSelectEscolas();
+        configurarData();
+
+        document.getElementById('turma-select').addEventListener('change', function() {
+            turmaAtual = this.value;
+            renderizarListaAlunos();
+        });
+
+        function aoAlterarDataChamada() {
+            const novaData = document.getElementById('data-chamada').value;
+            if (!novaData) return;
+            dataChamadaAtual = novaData;
+            atualizarExibicaoDataChamada();
+            renderizarListaAlunos();
+        }
+
+        function atualizarIndicadorSalvo(texto) {
+            const el = document.getElementById('status-salvo-diario');
+            if (el) el.innerText = texto;
+        }
+
+        function trocarAba(aba) {
+            const painelDiario = document.getElementById('painel-diario');
+            const painelRelatorio = document.getElementById('painel-relatorio');
+            const painelTurmas = document.getElementById('painel-turmas');
+            const subTabsNotas = document.getElementById('sub-tabs-notas');
+            const btns = document.querySelectorAll('.tab-btn');
+
+            btns.forEach(b => b.classList.remove('active'));
+            painelDiario.style.display = 'none';
+            painelRelatorio.style.display = 'none';
+            painelTurmas.style.display = 'none';
+
+            if (aba === 'diario') {
+                painelDiario.style.display = 'block';
+                btns[0].classList.add('active');
+            } else if (aba === 'notas') {
+                painelRelatorio.style.display = 'block';
+                if (subTabsNotas) subTabsNotas.style.display = 'flex';
+                btns[1].classList.add('active');
+                document.getElementById('turma-select-relatorio').value = turmaAtual;
+                if (subAbaAtual === 'historico') subAbaAtual = '1';
+                trocarSubAba(subAbaAtual);
+            } else if (aba === 'historico') {
+                painelRelatorio.style.display = 'block';
+                if (subTabsNotas) subTabsNotas.style.display = 'none';
+                btns[2].classList.add('active');
+                document.getElementById('turma-select-relatorio').value = turmaAtual;
+                trocarSubAba('historico');
+            } else if (aba === 'turmas') {
+                painelTurmas.style.display = 'block';
+                btns[3].classList.add('active');
+                popularSelectsTurmas();
+                carregarAlunosParaEdicao();
+            }
+        }
+
+        function trocarSubAba(sub) {
+            subAbaAtual = sub;
+            const subBtns = document.querySelectorAll('.sub-tab-btn');
+            const ordem = ['1', '2', '3', '4', 'nota'];
+            subBtns.forEach((btn, idx) => {
+                if (ordem[idx] === sub) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            const filtroPeriodoBox = document.getElementById('filtro-periodo-box');
+            const filtroHistoricoDataBox = document.getElementById('filtro-historico-data-box');
+            const conteudoEtapa = document.getElementById('conteudo-etapa');
+            const conteudoNota = document.getElementById('conteudo-nota');
+            const conteudoHistorico = document.getElementById('conteudo-historico');
+
+            filtroPeriodoBox.style.display = 'none';
+            filtroHistoricoDataBox.style.display = 'none';
+            conteudoEtapa.style.display = 'none';
+            conteudoNota.style.display = 'none';
+            conteudoHistorico.style.display = 'none';
+
+            if (sub === 'nota') {
+                conteudoNota.style.display = 'block';
+                gerarPainelNotaGeral();
+            } else if (sub === 'historico') {
+                filtroHistoricoDataBox.style.display = 'flex';
+                conteudoHistorico.style.display = 'block';
+                renderizarTabelaHistorico();
+            } else {
+                filtroPeriodoBox.style.display = 'flex';
+                conteudoEtapa.style.display = 'block';
+                carregarPeriodoSalvoEtapa();
+                gerarDadosEtapa(sub);
+            }
+        }
+
+        function atualizarPainelRelatorio() {
+            if (subAbaAtual === 'nota') {
+                gerarPainelNotaGeral();
+            } else if (subAbaAtual === 'historico') {
+                renderizarTabelaHistorico();
+            } else {
+                carregarPeriodoSalvoEtapa();
+                gerarDadosEtapa(subAbaAtual);
+            }
+        }
+
+        /* =========================================================
+           PERÍODOS E NOTAS (TRAVADO)
+           ========================================================= */
+        function getPeriodoPadraoEtapa(etapa) {
+            const ano = new Date().getFullYear();
+            const defaults = {
+                '1': { inicio: `${ano}-02-01`, fim: `${ano}-04-30` },
+                '2': { inicio: `${ano}-05-01`, fim: `${ano}-07-15` },
+                '3': { inicio: `${ano}-07-16`, fim: `${ano}-09-30` },
+                '4': { inicio: `${ano}-10-01`, fim: `${ano}-12-20` }
+            };
+            return defaults[etapa] || { inicio: `${ano}-01-01`, fim: `${ano}-12-31` };
+        }
+
+        function carregarPeriodoSalvoEtapa() {
+            const turma = document.getElementById('turma-select-relatorio').value;
+            const chave = chaveEscola(`periodo_${turma}_etapa_${subAbaAtual}`);
+            const salvo = localStorage.getItem(chave);
+            const padrao = getPeriodoPadraoEtapa(subAbaAtual);
+
+            if (salvo) {
+                try {
+                    const obj = JSON.parse(salvo);
+                    document.getElementById('data-inicio').value = obj.inicio || padrao.inicio;
+                    document.getElementById('data-fim').value = obj.fim || padrao.fim;
+                    return;
+                } catch (e) {}
+            }
+            document.getElementById('data-inicio').value = padrao.inicio;
+            document.getElementById('data-fim').value = padrao.fim;
+        }
+
+        function aoAlterarPeriodoEtapa() {
+            const turma = document.getElementById('turma-select-relatorio').value;
+            const inicio = document.getElementById('data-inicio').value;
+            const fim = document.getElementById('data-fim').value;
+            localStorage.setItem(chaveEscola(`periodo_${turma}_etapa_${subAbaAtual}`), JSON.stringify({ inicio, fim }));
+            gerarDadosEtapa(subAbaAtual);
+        }
+
+        function getNotasProvaEtapa(turma, etapa) {
+            const salvo = localStorage.getItem(chaveEscola(`provas_${turma}_etapa_${etapa}`));
+            if (salvo) {
+                try { return JSON.parse(salvo); } catch (e) {}
+            }
+            return {};
+        }
+
+        function salvarNotaProvaAluno(turma, etapa, aluno, valor) {
+            const notas = getNotasProvaEtapa(turma, etapa);
+            const num = parseFloat(valor);
+            if (isNaN(num) || valor === "") delete notas[aluno];
+            else notas[aluno] = num;
+            localStorage.setItem(chaveEscola(`provas_${turma}_etapa_${etapa}`), JSON.stringify(notas));
+        }
+
+        function getNotasRecuperacaoEtapa(turma, etapa) {
+            const salvo = localStorage.getItem(chaveEscola(`recuperacao_${turma}_etapa_${etapa}`));
+            if (salvo) {
+                try { return JSON.parse(salvo); } catch (e) {}
+            }
+            return {};
+        }
+
+        function salvarNotaRecuperacaoAluno(turma, etapa, aluno, valor) {
+            const notas = getNotasRecuperacaoEtapa(turma, etapa);
+            const num = parseFloat(valor);
+            if (isNaN(num) || valor === "") delete notas[aluno];
+            else notas[aluno] = num;
+            localStorage.setItem(chaveEscola(`recuperacao_${turma}_etapa_${etapa}`), JSON.stringify(notas));
+        }
+
+        function calcularCriteriosComParticipacao(qtdFaltas, qtdN, qtdIndisc, qtdP) {
+            let pRestantes = qtdP;
+            let pUsadosN = 0;
+            let pUsadosInd = 0;
+            let pUsadosF = 0;
+
+            const criterios = [];
+            if (qtdN > 0) criterios.push({ tipo: 'N', pNecessarios: qtdN });
+            if (qtdIndisc > 0) criterios.push({ tipo: 'IND', pNecessarios: qtdIndisc });
+            if (qtdFaltas > SISTEMA_CONFIG.LIMITE_FALTAS_CRITERIO) {
+                const excedenteFaltas = qtdFaltas - SISTEMA_CONFIG.LIMITE_FALTAS_CRITERIO;
+                criterios.push({ tipo: 'F', pNecessarios: Math.ceil(excedenteFaltas / SISTEMA_CONFIG.FALTAS_ANULADAS_POR_P) });
+            }
+
+            criterios.sort((a, b) => a.pNecessarios - b.pNecessarios);
+
+            criterios.forEach(crit => {
+                if (pRestantes >= crit.pNecessarios) {
+                    pRestantes -= crit.pNecessarios;
+                    if (crit.tipo === 'N') pUsadosN = crit.pNecessarios;
+                    if (crit.tipo === 'IND') pUsadosInd = crit.pNecessarios;
+                    if (crit.tipo === 'F') pUsadosF = crit.pNecessarios;
+                }
+            });
+
+            if (pRestantes > 0 && qtdN > pUsadosN) {
+                const abate = Math.min(pRestantes, qtdN - pUsadosN);
+                pUsadosN += abate;
+                pRestantes -= abate;
+            }
+            if (pRestantes > 0 && qtdIndisc > pUsadosInd) {
+                const abate = Math.min(pRestantes, qtdIndisc - pUsadosInd);
+                pUsadosInd += abate;
+                pRestantes -= abate;
+            }
+            if (pRestantes > 0 && qtdFaltas > pUsadosF * SISTEMA_CONFIG.FALTAS_ANULADAS_POR_P) {
+                const maxPConsumiveisF = Math.ceil(qtdFaltas / SISTEMA_CONFIG.FALTAS_ANULADAS_POR_P) - pUsadosF;
+                const abate = Math.min(pRestantes, maxPConsumiveisF);
+                pUsadosF += abate;
+                pRestantes -= abate;
+            }
+
+            const nEfetivo = Math.max(0, qtdN - pUsadosN);
+            const indEfetivo = Math.max(0, qtdIndisc - pUsadosInd);
+            const fEfetivo = Math.max(0, qtdFaltas - (pUsadosF * SISTEMA_CONFIG.FALTAS_ANULADAS_POR_P));
+
+            const ptAtividade = nEfetivo === 0 ? SISTEMA_CONFIG.PONTOS_CRITERIO : 0;
+            const ptIndisciplina = indEfetivo === 0 ? SISTEMA_CONFIG.PONTOS_CRITERIO : 0;
+            const ptFrequencia = fEfetivo <= SISTEMA_CONFIG.LIMITE_FALTAS_CRITERIO ? SISTEMA_CONFIG.PONTOS_CRITERIO : 0;
+            const subtotal = ptAtividade + ptIndisciplina + ptFrequencia;
+            const pTotalUsados = pUsadosN + pUsadosInd + pUsadosF;
+
+            return { ptAtividade, ptIndisciplina, ptFrequencia, subtotal, nEfetivo, indEfetivo, fEfetivo, pUsadosN, pUsadosInd, pUsadosF, pTotalUsados };
+        }
+
+        function calcularEtapaTurma(turma, etapa) {
+            const salvoPeriodo = localStorage.getItem(chaveEscola(`periodo_${turma}_etapa_${etapa}`));
+            const padrao = getPeriodoPadraoEtapa(etapa);
+            let dataInicio = padrao.inicio;
+            let dataFim = padrao.fim;
+
+            if (salvoPeriodo) {
+                try {
+                    const obj = JSON.parse(salvoPeriodo);
+                    if (obj.inicio) dataInicio = obj.inicio;
+                    if (obj.fim) dataFim = obj.fim;
+                } catch (e) {}
+            }
+
+            const alunos = turmas[turma] || [];
+            const notasProvas = getNotasProvaEtapa(turma, etapa);
+            const notasRecuperacao = getNotasRecuperacaoEtapa(turma, etapa);
+
+            const mapaAlunos = {};
+            alunos.forEach((aluno, index) => {
+                mapaAlunos[aluno] = {
+                    numero: (index + 1).toString().padStart(2, '0'),
+                    faltas: [],
+                    faltasJustificadas: [],
+                    naoRealizou: [],
+                    atrapalhou: [],
+                    participacoes: []
+                };
+            });
+
+            const prefixoRegistro = chaveEscola(`registro_${turma}_`);
+            for (let i = 0; i < localStorage.length; i++) {
+                const chave = localStorage.key(i);
+                if (chave.startsWith(prefixoRegistro)) {
+                    try {
+                        const registro = JSON.parse(localStorage.getItem(chave));
+                        const dataReg = registro.data;
+                        if (dataInicio && dataReg < dataInicio) continue;
+                        if (dataFim && dataReg > dataFim) continue;
+
+                        const diaMes = formatarDataBR(dataReg).slice(0, 5);
+
+                        (registro.faltosos || []).forEach(f => {
+                            if (mapaAlunos[f.nome] && !mapaAlunos[f.nome].faltas.includes(diaMes)) mapaAlunos[f.nome].faltas.push(diaMes);
+                        });
+                        (registro.faltasJustificadas || []).forEach(fj => {
+                            if (mapaAlunos[fj.nome] && !mapaAlunos[fj.nome].faltasJustificadas.includes(diaMes)) mapaAlunos[fj.nome].faltasJustificadas.push(diaMes);
+                        });
+                        (registro.naoRealizados || []).forEach(n => {
+                            if (mapaAlunos[n.nome] && !mapaAlunos[n.nome].naoRealizou.includes(diaMes)) mapaAlunos[n.nome].naoRealizou.push(diaMes);
+                        });
+                        (registro.atrapalharam || []).forEach(a => {
+                            if (mapaAlunos[a.nome] && !mapaAlunos[a.nome].atrapalhou.includes(diaMes)) mapaAlunos[a.nome].atrapalhou.push(diaMes);
+                        });
+                        (registro.participacoes || []).forEach(p => {
+                            if (mapaAlunos[p.nome] && !mapaAlunos[p.nome].participacoes.includes(diaMes)) mapaAlunos[p.nome].participacoes.push(diaMes);
+                        });
+                    } catch (e) {}
+                }
+            }
+
+            const resultados = alunos.map(aluno => {
+                const d = mapaAlunos[aluno];
+                d.faltas.sort();
+                d.faltasJustificadas.sort();
+                d.naoRealizou.sort();
+                d.atrapalhou.sort();
+                d.participacoes.sort();
+
+                const calc = calcularCriteriosComParticipacao(
+                    d.faltas.length,
+                    d.naoRealizou.length,
+                    d.atrapalhou.length,
+                    d.participacoes.length
+                );
+
+                const notaProva = notasProvas[aluno] !== undefined ? Number(notasProvas[aluno]) : 0;
+                const notaProvaRaw = notasProvas[aluno] !== undefined ? notasProvas[aluno] : "";
+                const totalOriginal = calc.subtotal + notaProva;
+
+                const notaRecRaw = notasRecuperacao[aluno] !== undefined ? notasRecuperacao[aluno] : "";
+                const notaRec = notasRecuperacao[aluno] !== undefined ? Number(notasRecuperacao[aluno]) : null;
+                const totalEtapa = notaRec !== null ? Math.max(totalOriginal, notaRec) : totalOriginal;
+
+                return { aluno, dados: d, ...calc, notaProva, notaProvaRaw, totalOriginal, notaRec, notaRecRaw, totalEtapa };
+            });
+
+            return { dataInicio, dataFim, resultados };
+        }
+
+        function gerarDadosEtapa(etapa) {
+            const turma = document.getElementById('turma-select-relatorio').value;
+            document.getElementById('titulo-notas-etapa').innerText = `LANÇAMENTO E RECUPERAÇÃO DA ${etapa}ª ETAPA`;
+            document.getElementById('titulo-relatorio-etapa').innerText = `RELATÓRIO DETALHADO - ${etapa}ª ETAPA`;
+
+            const { resultados } = calcularEtapaTurma(turma, etapa);
+            const tbody = document.getElementById('tbody-etapa');
+            tbody.innerHTML = '';
+
+            resultados.forEach(item => {
+                const tr = document.createElement('tr');
+
+                const tdNum = document.createElement('td');
+                tdNum.innerText = item.dados.numero;
+
+                const tdNome = document.createElement('td');
+                tdNome.className = 'col-nome';
+                tdNome.innerText = item.aluno;
+
+                const tdPart = document.createElement('td');
+                const totalP = item.dados.participacoes.length;
+                tdPart.innerHTML = totalP > 0
+                    ? `<span class="badge-p" title="${item.pTotalUsados} usado(s) de ${totalP} recebido(s)">${totalP}+ (${item.pTotalUsados} us.)</span>`
+                    : `<span style="color:#999;">0+</span>`;
+
+                const tdAtiv = document.createElement('td');
+                const classeAtiv = item.ptAtividade > 0 ? (item.pUsadosN > 0 ? 'pt-bonus' : 'pt-ok') : 'pt-zero';
+                tdAtiv.innerHTML = `<span class="badge-pt ${classeAtiv}">${item.pUsadosN > 0 ? `+${item.ptAtividade} (${item.dados.naoRealizou.length}N→${item.nEfetivo}N)` : `+${item.ptAtividade} (${item.dados.naoRealizou.length}N)`}</span>`;
+
+                const tdInd = document.createElement('td');
+                const classeInd = item.ptIndisciplina > 0 ? (item.pUsadosInd > 0 ? 'pt-bonus' : 'pt-ok') : 'pt-zero';
+                tdInd.innerHTML = `<span class="badge-pt ${classeInd}">${item.pUsadosInd > 0 ? `+${item.ptIndisciplina} (${item.dados.atrapalhou.length}-→${item.indEfetivo}-)` : `+${item.ptIndisciplina} (${item.dados.atrapalhou.length}-)`}</span>`;
+
+                const tdFreq = document.createElement('td');
+                const classeFreq = item.ptFrequencia > 0 ? (item.pUsadosF > 0 ? 'pt-bonus' : 'pt-ok') : 'pt-zero';
+                tdFreq.innerHTML = `<span class="badge-pt ${classeFreq}">${item.pUsadosF > 0 ? `+${item.ptFrequencia} (${item.dados.faltas.length}F→${item.fEfetivo}F)` : `+${item.ptFrequencia} (${item.dados.faltas.length}F)`}</span>`;
+
+                const tdSub = document.createElement('td');
+                tdSub.innerHTML = `<strong>${item.subtotal.toFixed(1)}</strong>`;
+
+                const tdProva = document.createElement('td');
+                const inputProva = document.createElement('input');
+                inputProva.type = 'number';
+                inputProva.step = '0.1';
+                inputProva.min = '0';
+                inputProva.max = '10';
+                inputProva.placeholder = '0.0';
+                inputProva.className = 'input-prova';
+                inputProva.value = item.notaProvaRaw;
+
+                const tdRec = document.createElement('td');
+                const inputRec = document.createElement('input');
+                inputRec.type = 'number';
+                inputRec.step = '0.1';
+                inputRec.min = '0';
+                inputRec.max = '10';
+                inputRec.placeholder = '-';
+                inputRec.className = 'input-recuperacao';
+                inputRec.value = item.notaRecRaw;
+
+                const tdTotal = document.createElement('td');
+                tdTotal.className = 'nota-total-cell';
+                tdTotal.innerText = item.totalEtapa.toFixed(1);
+
+                function atualizarTotalLinha() {
+                    const valProva = parseFloat(inputProva.value) || 0;
+                    const totalOrig = item.subtotal + valProva;
+                    const valRec = inputRec.value === '' ? null : parseFloat(inputRec.value);
+                    tdTotal.innerText = ((valRec !== null && !isNaN(valRec)) ? Math.max(totalOrig, valRec) : totalOrig).toFixed(1);
+                }
+
+                inputProva.addEventListener('input', function() {
+                    salvarNotaProvaAluno(turma, etapa, item.aluno, this.value);
+                    atualizarTotalLinha();
+                    atualizarTextoRelatorioEtapa(turma, etapa);
+                });
+
+                inputRec.addEventListener('input', function() {
+                    salvarNotaRecuperacaoAluno(turma, etapa, item.aluno, this.value);
+                    atualizarTotalLinha();
+                    atualizarTextoRelatorioEtapa(turma, etapa);
+                });
+
+                tdProva.appendChild(inputProva);
+                tdRec.appendChild(inputRec);
+
+                tr.append(tdNum, tdNome, tdPart, tdAtiv, tdInd, tdFreq, tdSub, tdProva, tdRec, tdTotal);
+                tbody.appendChild(tr);
+            });
+
+            
+            atualizarTextoRelatorioEtapa(turma, etapa);
+        }
+
+        function atualizarTextoRelatorioEtapa(turma, etapa) {
+            const { dataInicio, dataFim, resultados } = calcularEtapaTurma(turma, etapa);
+            const textarea = document.getElementById('texto-etapa');
+
+            let texto = `RELATÓRIO DE ACOMPANHAMENTO E NOTAS - ${etapa}ª ETAPA\n`;
+            texto += `ESCOLA: ${escolaAtual}\n`;
+            texto += `TURMA: ${turma} | PERÍODO: ${formatarDataBR(dataInicio)} a ${formatarDataBR(dataFim)}\n`;
+            texto += `=======================================================\n\n`;
+
+            let totalFaltas = 0, totalFJ = 0, totalN = 0, totalInd = 0, totalP = 0;
+
+            resultados.forEach(item => {
+                const d = item.dados;
+                totalFaltas += d.faltas.length;
+                totalFJ += d.faltasJustificadas.length;
+                totalN += d.naoRealizou.length;
+                totalInd += d.atrapalhou.length;
+                totalP += d.participacoes.length;
+
+                let obsAbate = "";
+                if (item.pTotalUsados > 0) {
+                    const partes = [];
+                    if (item.pUsadosN > 0) partes.push(`-${item.pUsadosN} N`);
+                    if (item.pUsadosInd > 0) partes.push(`-${item.pUsadosInd} Indisciplina`);
+                    if (item.pUsadosF > 0) partes.push(`-${item.pUsadosF * SISTEMA_CONFIG.FALTAS_ANULADAS_POR_P} Faltas`);
+                    obsAbate = ` (Abatido com ${item.pTotalUsados}+: ${partes.join(', ')})`;
+                }
+
+                texto += `${d.numero} - ${item.aluno}\n`;
+                texto += `   • Pontuação Critérios: ${item.subtotal.toFixed(1)} pts [Ativ: +${item.ptAtividade} | Indisc: +${item.ptIndisciplina} | Freq: +${item.ptFrequencia}]${obsAbate}\n`;
+                texto += `   • Nota da Prova: ${item.notaProva.toFixed(1)} pts | Recuperação: ${item.notaRec !== null ? `${item.notaRec.toFixed(1)} pts` : '-'} | NOTA DA ${etapa}ª ETAPA: ${item.totalEtapa.toFixed(1)} pts\n`;
+                if (d.faltas.length > 0) texto += `   • FALTAS (F): ${d.faltas.length} (Datas: ${d.faltas.join(', ')})\n`;
+                if (d.faltasJustificadas.length > 0) texto += `   • FALTAS JUSTIFICADAS (FJ): ${d.faltasJustificadas.length} (Datas: ${d.faltasJustificadas.join(', ')})\n`;
+                if (d.naoRealizou.length > 0) texto += `   • NÃO REALIZOU ATIVIDADE (N): ${d.naoRealizou.length} (Datas: ${d.naoRealizou.join(', ')})\n`;
+                if (d.atrapalhou.length > 0) texto += `   • INDISCIPLINA (-): ${d.atrapalhou.length} (Datas: ${d.atrapalhou.join(', ')})\n`;
+                if (d.participacoes.length > 0) texto += `   • PARTICIPAÇÃO (+): ${d.participacoes.length} (Datas: ${d.participacoes.join(', ')})\n`;
+                texto += `\n`;
+            });
+
+            texto += `=======================================================\n`;
+            texto += `RESUMO GERAL DA TURMA NA ${etapa}ª ETAPA:\n`;
+            texto += `• TOTAL DE FALTAS (F): ${totalFaltas}\n`;
+            texto += `• TOTAL DE FALTAS JUSTIFICADAS (FJ): ${totalFJ}\n`;
+            texto += `• TOTAL DE NÃO REALIZOU ATIVIDADE (N): ${totalN}\n`;
+            texto += `• TOTAL DE INDISCIPLINA (-): ${totalInd}\n`;
+            texto += `• TOTAL DE PARTICIPAÇÕES (+): ${totalP}\n`;
+
+            textarea.value = texto;
+        }
+
+        function getRecuperacaoFinalTurma(turma) {
+            const salvo = localStorage.getItem(chaveEscola(`recfinal_${turma}`));
+            if (salvo) {
+                try { return JSON.parse(salvo); } catch (e) {}
+            }
+            return {};
+        }
+
+        function salvarRecuperacaoFinalAluno(turma, aluno, valor) {
+            const recs = getRecuperacaoFinalTurma(turma);
+            const num = parseFloat(valor);
+            if (isNaN(num) || valor === "") delete recs[aluno];
+            else recs[aluno] = num;
+            localStorage.setItem(chaveEscola(`recfinal_${turma}`), JSON.stringify(recs));
+        }
+
+        function atualizarTextoNotaGeral(turma, e1, e2, e3, e4) {
+            const recFinalMap = getRecuperacaoFinalTurma(turma);
+            let texto = `CONSOLIDAÇÃO FINAL DE NOTAS (1ª A 4ª ETAPA)\nESCOLA: ${escolaAtual}\nTURMA: ${turma}\n=======================================================\n\n`;
+            e1.forEach((item, idx) => {
+                const n1 = e1[idx].totalEtapa, n2 = e2[idx].totalEtapa, n3 = e3[idx].totalEtapa, n4 = e4[idx].totalEtapa;
+                const soma = n1 + n2 + n3 + n4;
+                const media = soma / 4;
+                const valRecF = recFinalMap[item.aluno] !== undefined ? Number(recFinalMap[item.aluno]).toFixed(1) : '-';
+                texto += `${item.dados.numero} - ${item.aluno}\n   1ª Et: ${n1.toFixed(1)} | 2ª Et: ${n2.toFixed(1)} | 3ª Et: ${n3.toFixed(1)} | 4ª Et: ${n4.toFixed(1)} => SOMA: ${soma.toFixed(1)} (Média: ${media.toFixed(1)}) | Recuperação Final: ${valRecF}\n\n`;
+            });
+            document.getElementById('texto-nota-geral').value = texto;
+        }
+
+        function gerarPainelNotaGeral() {
+            const turma = document.getElementById('turma-select-relatorio').value;
+            const e1 = calcularEtapaTurma(turma, '1').resultados;
+            const e2 = calcularEtapaTurma(turma, '2').resultados;
+            const e3 = calcularEtapaTurma(turma, '3').resultados;
+            const e4 = calcularEtapaTurma(turma, '4').resultados;
+            const recFinalMap = getRecuperacaoFinalTurma(turma);
+
+            const tbody = document.getElementById('tbody-nota-geral');
+            tbody.innerHTML = '';
+
+            e1.forEach((item, idx) => {
+                const n1 = e1[idx].totalEtapa, n2 = e2[idx].totalEtapa, n3 = e3[idx].totalEtapa, n4 = e4[idx].totalEtapa;
+                const soma = n1 + n2 + n3 + n4;
+                const media = soma / 4;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.dados.numero}</td>
+                    <td class="col-nome">${item.aluno}</td>
+                    <td>${n1.toFixed(1)}</td>
+                    <td>${n2.toFixed(1)}</td>
+                    <td>${n3.toFixed(1)}</td>
+                    <td>${n4.toFixed(1)}</td>
+                    <td class="nota-total-cell">${soma.toFixed(1)}</td>
+                    <td><strong>${media.toFixed(1)}</strong></td>
+                `;
+
+                const tdRecF = document.createElement('td');
+                const inputRecF = document.createElement('input');
+                inputRecF.type = 'number';
+                inputRecF.step = '0.1';
+                inputRecF.min = '0';
+                inputRecF.max = '10';
+                inputRecF.placeholder = '-';
+                inputRecF.className = 'input-recuperacao';
+                inputRecF.value = recFinalMap[item.aluno] !== undefined ? recFinalMap[item.aluno] : '';
+                inputRecF.addEventListener('input', function() {
+                    salvarRecuperacaoFinalAluno(turma, item.aluno, this.value);
+                    atualizarTextoNotaGeral(turma, e1, e2, e3, e4);
+                });
+                tdRecF.appendChild(inputRecF);
+                tr.appendChild(tdRecF);
+                tbody.appendChild(tr);
+            });
+
+            atualizarTextoNotaGeral(turma, e1, e2, e3, e4);
+        }
+
+        /* =========================================================
+           HISTÓRICO E BACKUP
+           ========================================================= */
+        function montarBlocoListaHistorico(titulo, corTitulo, lista) {
+            if (!lista || lista.length === 0) return '';
+            return `<div class="historico-cat-box"><strong style="color:${corTitulo};">${titulo} (${lista.length})</strong><ul>${lista.map(est => `<li>${String(est.numero).padStart(2, '0')} - ${est.nome}</li>`).join('')}</ul></div>`;
+        }
+
+        function obterRegistrosHistoricoTurma(turma) {
+            const registros = [];
+            const prefixoRegistro = chaveEscola(`registro_${turma}_`);
+            for (let i = 0; i < localStorage.length; i++) {
+                const chave = localStorage.key(i);
+                if (chave.startsWith(prefixoRegistro)) {
+                    try {
+                        const reg = JSON.parse(localStorage.getItem(chave));
+                        if (reg && reg.data) registros.push({ chave, ...reg });
+                    } catch (e) {}
+                }
+            }
+            registros.sort((a, b) => b.data.localeCompare(a.data));
+            return registros;
+        }
+
+        function limparFiltroDataHistorico() {
+            document.getElementById('filtro-historico-inicio').value = '';
+            document.getElementById('filtro-historico-fim').value = '';
+            renderizarTabelaHistorico();
+        }
+
+        function formatarDescricaoIntervaloHistorico(dataInicio, dataFim) {
+            if (dataInicio && dataFim) return `${formatarDataBR(dataInicio)} a ${formatarDataBR(dataFim)}`;
+            if (dataInicio) return `a partir de ${formatarDataBR(dataInicio)}`;
+            if (dataFim) return `até ${formatarDataBR(dataFim)}`;
+            return '';
+        }
+
+        function obterRegistrosHistoricoFiltrados(turma) {
+            const dataInicio = document.getElementById('filtro-historico-inicio').value;
+            const dataFim = document.getElementById('filtro-historico-fim').value;
+            let registros = obterRegistrosHistoricoTurma(turma);
+            if (dataInicio) registros = registros.filter(reg => reg.data >= dataInicio);
+            if (dataFim) registros = registros.filter(reg => reg.data <= dataFim);
+            return { registros, dataInicio, dataFim, descricaoIntervalo: formatarDescricaoIntervaloHistorico(dataInicio, dataFim) };
+        }
+
+        function renderizarTabelaHistorico() {
+            const turma = document.getElementById('turma-select-relatorio').value;
+            const listaContainer = document.getElementById('lista-historico-detalhado');
+            const textareaHistorico = document.getElementById('texto-historico-detalhado');
+            listaContainer.innerHTML = '';
+
+            const { registros, descricaoIntervalo } = obterRegistrosHistoricoFiltrados(turma);
+            if (registros.length === 0) {
+                const msgData = descricaoIntervalo ? ` no período <strong>${descricaoIntervalo}</strong>` : '';
+                listaContainer.innerHTML = `<div style="padding: 20px; text-align: center; color: #7f8c8d; background:#f9fbfb; border-radius:6px; border:1px dashed #ccc;">Nenhum registro salvo no histórico para a turma <strong>${turma}</strong>${msgData}.</div>`;
+                textareaHistorico.value = "";
+                return;
+            }
+
+            let textoConsolidado = `HISTÓRICO DETALHADO DE ACOMPANHAMENTO\nESCOLA: ${escolaAtual} | TURMA: ${turma}${descricaoIntervalo ? ` | PERÍODO: ${descricaoIntervalo}` : ''}\n=======================================================\n\n`;
+
+            registros.forEach(reg => {
+                const listaF = reg.faltosos || [], listaFJ = reg.faltasJustificadas || [], listaN = reg.naoRealizados || [], listaInd = reg.atrapalharam || [], listaP = reg.participacoes || [];
+                const dataBR = formatarDataBR(reg.data);
+                const diaSemana = getDiaSemanaPorISO(reg.data);
+                const semOcorrencias = listaF.length === 0 && listaFJ.length === 0 && listaN.length === 0 && listaInd.length === 0 && listaP.length === 0;
+
+                const card = document.createElement('div');
+                card.className = 'historico-card';
+                card.innerHTML = `
+                    <div class="historico-card-header">
+                        <div class="historico-data-titulo">${dataBR} - ${diaSemana}</div>
+                        <div>
+                            <button type="button" class="btn-mini btn-secondary" onclick="abrirDataNoDiario('${turma}', '${reg.data}')">Editar</button>
+                            <button type="button" class="btn-mini btn-danger" onclick="excluirRegistroHistorico('${reg.chave}', '${reg.data}')">Excluir</button>
+                        </div>
+                    </div>
+                    <div class="historico-resumo-badges">
+                        <span class="hist-badge hb-f">F: ${listaF.length}</span>
+                        <span class="hist-badge hb-fj">FJ: ${listaFJ.length}</span>
+                        <span class="hist-badge hb-n">N: ${listaN.length}</span>
+                        <span class="hist-badge hb-ind">Indisciplina (-): ${listaInd.length}</span>
+                        <span class="hist-badge hb-p">+: ${listaP.length}</span>
+                    </div>
+                    ${semOcorrencias ? `<div style="font-size:12.5px; color:#666; font-style:italic;">Nenhuma falta ou ocorrência registrada neste dia.</div>` : `<div class="historico-detalhes-grid">${montarBlocoListaHistorico('Faltas (F)', '#b9770e', listaF)}${montarBlocoListaHistorico('Faltas Justificadas (FJ)', '#1b4f72', listaFJ)}${montarBlocoListaHistorico('Não Realizou Atividade (N)', '#922b21', listaN)}${montarBlocoListaHistorico('Indisciplina (-)', '#5b2c6f', listaInd)}${montarBlocoListaHistorico('Participação (+)', '#1e8449', listaP)}</div>`}
+                `;
+                listaContainer.appendChild(card);
+
+                textoConsolidado += `DATA: ${dataBR} (${diaSemana})\n-------------------------------------------------------\n`;
+                if (semOcorrencias) {
+                    textoConsolidado += `Nenhuma falta ou ocorrência registrada.\n`;
+                } else {
+                    const formatarBloco = (titulo, lista) => `• ${titulo} [${lista.length}]:\n` + [...lista].sort((a, b) => Number(a.numero) - Number(b.numero)).map(e => `  ${String(e.numero).padStart(2, '0')} - ${e.nome}`).join('\n');
+                    const descricoes = [];
+                    if (listaF.length > 0) descricoes.push(formatarBloco('FALTAS (F)', listaF));
+                    if (listaFJ.length > 0) descricoes.push(formatarBloco('FALTAS JUSTIFICADAS (FJ)', listaFJ));
+                    if (listaN.length > 0) descricoes.push(formatarBloco('NÃO REALIZOU ATIVIDADE (N)', listaN));
+                    if (listaInd.length > 0) descricoes.push(formatarBloco('INDISCIPLINA (-)', listaInd));
+                    if (listaP.length > 0) descricoes.push(formatarBloco('PARTICIPAÇÃO (+)', listaP));
+                    textoConsolidado += descricoes.join('\n\n') + '\n';
+                }
+                textoConsolidado += `\n`;
+            });
+
+            textareaHistorico.value = textoConsolidado;
+        }
+
+        function copiarHistoricoDetalhado() {
+            copiarTexto('texto-historico-detalhado', 'Histórico detalhado copiado para a área de transferência!');
+        }
+
+        function abrirDataNoDiario(turma, dataISO) {
+            turmaAtual = turma;
+            dataChamadaAtual = dataISO;
+            document.getElementById('turma-select').value = turma;
+            document.getElementById('data-chamada').value = dataISO;
+            atualizarExibicaoDataChamada();
+            renderizarListaAlunos();
+            trocarAba('diario');
+            mostrarToast(`Editando registro de ${formatarDataBR(dataISO)} (${turma})`);
+        }
+
+        function excluirRegistroHistorico(chave, dataISO) {
+            if (!confirm(`Deseja realmente excluir do histórico o registro do dia ${formatarDataBR(dataISO)}?`)) return;
+            localStorage.removeItem(chave);
+            renderizarTabelaHistorico();
+            if (dataChamadaAtual === dataISO) renderizarListaAlunos();
+            mostrarToast(`Registro de ${formatarDataBR(dataISO)} removido do histórico.`);
+        }
+
+        function chaveEhDoSistema(chave) {
+            return (
+                chave.startsWith('esc_') ||
+                chave.startsWith('registro_') ||
+                chave.startsWith('provas_') ||
+                chave.startsWith('recuperacao_') ||
+                chave.startsWith('recfinal_') ||
+                chave.startsWith('periodo_') ||
+                chave.startsWith('ultimo_alerta_') ||
+                chave === SISTEMA_CONFIG.CHAVE_STORAGE_TURMAS ||
+                chave === SISTEMA_CONFIG.CHAVE_STORAGE_ESCOLAS ||
+                chave === SISTEMA_CONFIG.CHAVE_STORAGE_ESCOLA_ATUAL
+            );
+        }
+
+        function exportarHistoricoBackup() {
+            const dadosBackup = {};
+            let totalChaves = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const chave = localStorage.key(i);
+                if (chaveEhDoSistema(chave)) {
+                    dadosBackup[chave] = localStorage.getItem(chave);
+                    totalChaves++;
+                }
+            }
+
+            if (totalChaves === 0) {
+                mostrarToast("Não há dados salvos no histórico para exportar.");
+                return;
+            }
+
+            const blob = new Blob([JSON.stringify(dadosBackup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_chamada_notas_${getDataHojeISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarToast("Backup completo (incluindo escolas e turmas) exportado com sucesso!");
+        }
+
+        function importarHistoricoBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const obj = JSON.parse(e.target.result);
+                    let importados = 0;
+                    Object.keys(obj).forEach(chave => {
+                        if (chaveEhDoSistema(chave)) {
+                            localStorage.setItem(chave, obj[chave]);
+                            importados++;
+                        }
+                    });
+                    escolas = carregarEscolasSalvas();
+                    popularSelectEscolas();
+                    turmas = carregarTurmasSalvas();
+                    popularSelectsTurmas();
+                    carregarAlunosParaEdicao();
+                    renderizarListaAlunos();
+                    atualizarPainelRelatorio();
+                    mostrarToast(`${importados} registro(s) restaurado(s)!`);
+                } catch (err) {
+                    mostrarToast("Arquivo de backup inválido.");
+                }
+                event.target.value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        /* =========================================================
+           CHAMADA DIÁRIA
+           ========================================================= */
+        function criarCheckboxGrupo(classeCss, idInput, textoLabel, tituloTooltip) {
+            const group = document.createElement('div');
+            group.className = `check-group ${classeCss}`;
+            group.title = tituloTooltip;
+
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.id = idInput;
+
+            const label = document.createElement('label');
+            label.htmlFor = idInput;
+            label.appendChild(chk);
+            label.appendChild(document.createTextNode(textoLabel));
+
+            group.appendChild(label);
+            return { group, chk };
+        }
+
+        function renderizarListaAlunos() {
+            const container = document.getElementById('student-list');
+            container.innerHTML = '';
+            if (!turmaAtual || !turmas[turmaAtual]) return;
+
+            const alunos = turmas[turmaAtual];
+            alunos.forEach((aluno, index) => {
+                const row = document.createElement('div');
+                row.className = 'student-row';
+
+                const checkboxContainer = document.createElement('div');
+                checkboxContainer.className = 'checkbox-container';
+
+                const { group: groupFalta, chk: chkFalta } = criarCheckboxGrupo('chk-falta', `falta-${index}`, 'F', 'Falta');
+                const { group: groupFJ, chk: chkFJ } = criarCheckboxGrupo('chk-fj', `fj-${index}`, 'FJ', 'Falta Justificada');
+                const { group: groupStatus, chk: chkStatus } = criarCheckboxGrupo('chk-status', `status-${index}`, 'N', 'Não Realizou Atividade');
+                const { group: groupAtrapalhou, chk: chkAtrapalhou } = criarCheckboxGrupo('chk-atrapalhou', `atrapalhou-${index}`, '-', 'Indisciplina');
+                const { group: groupParticipacao, chk: chkParticipacao } = criarCheckboxGrupo('chk-participacao', `participacao-${index}`, '+', 'Participação');
+
+                function aplicarBloqueioAusencia(estaAusente) {
+                    [{ el: chkStatus, tipo: 'status' }, { el: chkAtrapalhou, tipo: 'atrapalhou' }, { el: chkParticipacao, tipo: 'participacao' }].forEach(item => {
+                        if (estaAusente) {
+                            item.el.checked = false;
+                            item.el.disabled = true;
+                            atualizarListas(aluno, index, false, item.tipo, false);
+                        } else {
+                            item.el.disabled = false;
+                        }
+                    });
+                }
+
+                chkFalta.onchange = function(e) {
+                    const marcado = e.target.checked;
+                    if (marcado) {
+                        chkFJ.checked = false; chkFJ.disabled = true;
+                        atualizarListas(aluno, index, false, 'fj', false);
+                        aplicarBloqueioAusencia(true);
+                    } else {
+                        chkFJ.disabled = false;
+                        aplicarBloqueioAusencia(false);
+                    }
+                    atualizarListas(aluno, index, marcado, 'falta', true);
+                };
+
+                chkFJ.onchange = function(e) {
+                    const marcado = e.target.checked;
+                    if (marcado) {
+                        chkFalta.checked = false; chkFalta.disabled = true;
+                        atualizarListas(aluno, index, false, 'falta', false);
+                        aplicarBloqueioAusencia(true);
+                    } else {
+                        chkFalta.disabled = false;
+                        aplicarBloqueioAusencia(false);
+                    }
+                    atualizarListas(aluno, index, marcado, 'fj', true);
+                };
+
+                chkStatus.onchange = e => atualizarListas(aluno, index, e.target.checked, 'status', true);
+
+                chkAtrapalhou.onchange = function(e) {
+                    const marcado = e.target.checked;
+                    if (marcado) {
+                        chkParticipacao.checked = false; chkParticipacao.disabled = true;
+                        atualizarListas(aluno, index, false, 'participacao', false);
+                    } else if (!chkFalta.checked && !chkFJ.checked) {
+                        chkParticipacao.disabled = false;
+                    }
+                    atualizarListas(aluno, index, marcado, 'atrapalhou', true);
+                };
+
+                chkParticipacao.onchange = function(e) {
+                    const marcado = e.target.checked;
+                    if (marcado) {
+                        chkAtrapalhou.checked = false; chkAtrapalhou.disabled = true;
+                        atualizarListas(aluno, index, false, 'atrapalhou', false);
+                    } else if (!chkFalta.checked && !chkFJ.checked) {
+                        chkAtrapalhou.disabled = false;
+                    }
+                    atualizarListas(aluno, index, marcado, 'participacao', true);
+                };
+
+                checkboxContainer.append(groupFalta, groupFJ, groupStatus, groupAtrapalhou, groupParticipacao);
+
+                const numeroDiv = document.createElement('div');
+                numeroDiv.className = 'student-number';
+                numeroDiv.innerText = (index + 1).toString().padStart(2, '0');
+
+                const nomeDiv = document.createElement('div');
+                nomeDiv.className = 'student-name';
+                nomeDiv.innerText = aluno;
+
+                const alertaSlot = document.createElement('div');
+                alertaSlot.className = 'student-alerta-slot';
+                alertaSlot.id = `alerta-slot-${index}`;
+
+                const controlsCol = document.createElement('div');
+                controlsCol.className = 'student-controls-col';
+                controlsCol.append(checkboxContainer, alertaSlot);
+
+                row.append(controlsCol, numeroDiv, nomeDiv);
+                container.appendChild(row);
+            });
+
+            carregarRegistroDiario();
+            atualizarCaixaTexto();
+            atualizarBotoesAlertaDiario();
+        }
+
+        function gerenciarArray(lista, nome, index, isChecked) {
+            if (isChecked) {
+                if (!lista.some(item => item.nome === nome)) lista.push({ numero: index + 1, nome });
+            } else {
+                lista = lista.filter(item => item.nome !== nome);
+            }
+            lista.sort((a, b) => a.numero - b.numero);
+            return lista;
+        }
+
+        function atualizarListas(nome, index, isChecked, tipo, autoSalvar = true) {
+            if (tipo === 'falta') faltosos = gerenciarArray(faltosos, nome, index, isChecked);
+            else if (tipo === 'fj') faltasJustificadas = gerenciarArray(faltasJustificadas, nome, index, isChecked);
+            else if (tipo === 'status') naoRealizados = gerenciarArray(naoRealizados, nome, index, isChecked);
+            else if (tipo === 'atrapalhou') atrapalharam = gerenciarArray(atrapalharam, nome, index, isChecked);
+            else if (tipo === 'participacao') participacoes = gerenciarArray(participacoes, nome, index, isChecked);
+            atualizarCaixaTexto();
+            if (autoSalvar) salvarRegistroDiario(false);
+        }
+
+        function atualizarCaixaTexto() {
+            const textarea = document.getElementById('texto-faltas');
+            if (!turmaAtual) { textarea.value = ""; return; }
+
+            let texto = `ACOMPANHAMENTO DIÁRIO\nESCOLA: ${escolaAtual}\n${turmaAtual} - ${getDiaSemanaPorISO(dataChamadaAtual)} (${formatarDataBR(dataChamadaAtual)})\n-------------------------------------------\n\n`;
+            texto += `RELAÇÃO DE FALTOSOS (F):\n${faltosos.length === 0 ? 'Nenhuma falta registrada.\n' : faltosos.map(f => `${String(f.numero).padStart(2, '0')} - ${f.nome}`).join('\n') + '\n'}Total de Faltosos: ${faltosos.length}\n-------------------------------------------\n\n`;
+            texto += `FALTAS JUSTIFICADAS (FJ):\n${faltasJustificadas.length === 0 ? 'Nenhuma falta justificada registrada.\n' : faltasJustificadas.map(fj => `${String(fj.numero).padStart(2, '0')} - ${fj.nome}`).join('\n') + '\n'}Total de Faltas Justificadas: ${faltasJustificadas.length}\n-------------------------------------------\n\n`;
+            texto += `NÃO REALIZOU ATIVIDADE (N):\n${naoRealizados.length === 0 ? 'Todos os alunos presentes realizaram a atividade.\n' : naoRealizados.map(n => `${String(n.numero).padStart(2, '0')} - ${n.nome}`).join('\n') + '\n'}Total Não Realizaram: ${naoRealizados.length}\n-------------------------------------------\n\n`;
+            texto += `INDISCIPLINA (-):\n${atrapalharam.length === 0 ? 'Nenhuma ocorrência registrada.\n' : atrapalharam.map(a => `${String(a.numero).padStart(2, '0')} - ${a.nome}`).join('\n') + '\n'}Total Indisciplina: ${atrapalharam.length}\n-------------------------------------------\n\n`;
+            texto += `PARTICIPAÇÃO (+):\n${participacoes.length === 0 ? 'Nenhuma participação destacada registrada.\n' : participacoes.map(p => `${String(p.numero).padStart(2, '0')} - ${p.nome}`).join('\n') + '\n'}Total Participações: ${participacoes.length}\n`;
+            textarea.value = texto;
+        }
+
+        function salvarRegistroDiario(notificar = true) {
+            const dataRegistro = dataChamadaAtual || getDataHojeISO();
+            const dadosDia = {
+                escola: escolaAtual,
+                turma: turmaAtual,
+                data: dataRegistro,
+                faltosos, faltasJustificadas, naoRealizados, atrapalharam, participacoes,
+                atualizadoEm: new Date().toISOString()
+            };
+            localStorage.setItem(chaveEscola(`registro_${turmaAtual}_${dataRegistro}`), JSON.stringify(dadosDia));
+            atualizarIndicadorSalvo(`Salvo (${formatarDataBR(dataRegistro)})`);
+            atualizarBotoesAlertaDiario();
+            verificarAlertasDaTurma(turmaAtual, dataRegistro);
+            if (notificar) mostrarToast(`Registro de ${formatarDataBR(dataRegistro)} salvo no histórico!`);
+        }
+
+        function carregarRegistroDiario() {
+            const dataRegistro = dataChamadaAtual || getDataHojeISO();
+            const dadosSalvos = localStorage.getItem(chaveEscola(`registro_${turmaAtual}_${dataRegistro}`));
+            faltosos = []; faltasJustificadas = []; naoRealizados = []; atrapalharam = []; participacoes = [];
+
+            if (dadosSalvos) {
+                try {
+                    const reg = JSON.parse(dadosSalvos);
+                    faltosos = reg.faltosos || [];
+                    faltasJustificadas = reg.faltasJustificadas || [];
+                    naoRealizados = reg.naoRealizados || [];
+                    atrapalharam = reg.atrapalharam || [];
+                    participacoes = reg.participacoes || [];
+
+                    (turmas[turmaAtual] || []).forEach((aluno, index) => {
+                        const chkF = document.getElementById(`falta-${index}`);
+                        const chkFJ = document.getElementById(`fj-${index}`);
+                        const chkN = document.getElementById(`status-${index}`);
+                        const chkI = document.getElementById(`atrapalhou-${index}`);
+                        const chkP = document.getElementById(`participacao-${index}`);
+
+                        const eF = faltosos.some(f => f.nome === aluno);
+                        const eFJ = faltasJustificadas.some(fj => fj.nome === aluno);
+                        const eN = naoRealizados.some(n => n.nome === aluno);
+                        const eI = atrapalharam.some(a => a.nome === aluno);
+                        const eP = participacoes.some(p => p.nome === aluno);
+                        const ausente = eF || eFJ;
+
+                        if (chkF) { chkF.checked = eF; chkF.disabled = eFJ; }
+                        if (chkFJ) { chkFJ.checked = eFJ; chkFJ.disabled = eF; }
+                        if (chkN) { chkN.checked = eN; chkN.disabled = ausente; }
+                        if (chkI) { chkI.checked = eI; chkI.disabled = ausente || eP; }
+                        if (chkP) { chkP.checked = eP; chkP.disabled = ausente || eI; }
+                    });
+                    atualizarIndicadorSalvo(`Histórico carregado (${formatarDataBR(dataRegistro)})`);
+                } catch(e) {}
+            } else {
+                atualizarIndicadorSalvo(`Novo registro (${formatarDataBR(dataRegistro)})`);
+            }
+        }
+
+        /* =========================================================
+           CÓPIA E PDFs (TRAVADO)
+           ========================================================= */
+        function copiarTexto(elementId, mensagemSucesso) {
+            const textarea = document.getElementById(elementId);
+            if (!textarea.value) return;
+            navigator.clipboard.writeText(textarea.value).then(() => mostrarToast(mensagemSucesso)).catch(() => {
+                textarea.select();
+                document.execCommand('copy');
+                mostrarToast(mensagemSucesso);
+            });
+        }
+
+        function copiarRelacao() { copiarTexto('texto-faltas', 'Relatório diário copiado!'); }
+        function copiarRelatorioEtapa() { copiarTexto('texto-etapa', `Relatório da ${subAbaAtual}ª Etapa copiado!`); }
+        function copiarRelatorioNotaGeral() { copiarTexto('texto-nota-geral', 'Consolidado de notas copiado!'); }
+
+        function baixarPDFTabelaDiario() {
+            if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast("Biblioteca de PDF não carregada."); return; }
+            const alunos = turmas[turmaAtual] || [];
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(52, 152, 219);
+            doc.text("RELATÓRIO DE CHAMADA E ACOMPANHAMENTO DIÁRIO", 10, 12);
+            doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+            doc.text(`Escola: ${escolaAtual}   |   Turma: ${turmaAtual}   |   Data: ${formatarDataBR(dataChamadaAtual)} (${getDiaSemanaPorISO(dataChamadaAtual)})`, 10, 17);
+            doc.text(`F: ${faltosos.length}  |  FJ: ${faltasJustificadas.length}  |  N: ${naoRealizados.length}  |  -: ${atrapalharam.length}  |  +: ${participacoes.length}`, 10, 21);
+            doc.autoTable({
+                startY: 24,
+                head: [["Nº", "Estudante", "F", "FJ", "N", "-", "+"]],
+                body: alunos.map((aluno, idx) => [String(idx + 1).padStart(2, '0'), aluno, faltosos.some(i => i.nome === aluno) ? "X" : "", faltasJustificadas.some(i => i.nome === aluno) ? "X" : "", naoRealizados.some(i => i.nome === aluno) ? "X" : "", atrapalharam.some(i => i.nome === aluno) ? "X" : "", participacoes.some(i => i.nome === aluno) ? "X" : ""]),
+                theme: 'grid', styles: { fontSize: 7.5, cellPadding: 1.4, valign: 'middle', halign: 'center' },
+                headStyles: { fillColor: [52, 152, 219], textColor: [255, 255, 255], fontStyle: 'bold' },
+                columnStyles: { 0: { cellWidth: 9 }, 1: { halign: 'left' } },
+                margin: { top: 10, left: 10, right: 10, bottom: 8 }
+            });
+            doc.save(`tabela_diario_${turmaAtual.replace(/\s+/g, '_').replace(/[^\w-]/g, '')}_${dataChamadaAtual}.pdf`);
+            mostrarToast("PDF da Chamada Diária baixado!");
+        }
+
+        function baixarPDFTabelaEtapa() {
+            if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast("Biblioteca de PDF não carregada."); return; }
+            const turma = document.getElementById('turma-select-relatorio').value;
+            const { dataInicio, dataFim, resultados } = calcularEtapaTurma(turma, subAbaAtual);
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(44, 62, 80);
+            doc.text(`RELATÓRIO DE ACOMPANHAMENTO E NOTAS - ${subAbaAtual}ª ETAPA`, 10, 12);
+            doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+            doc.text(`Escola: ${escolaAtual}   |   Turma: ${turma}   |   Período: ${formatarDataBR(dataInicio)} a ${formatarDataBR(dataFim)}   |   Emitido em: ${formatarDataBR(getDataHojeISO())}`, 10, 17);
+            doc.autoTable({
+                startY: 21,
+                head: [["Nº", "Estudante", "Part. (+)", "Ativ. (N)", "Indisc. (-)", "Freq. (F)", "Sub.", "Prova", "Rec.", "Total"]],
+                body: resultados.map(item => [
+                    item.dados.numero, item.aluno,
+                    item.dados.participacoes.length > 0 ? `${item.dados.participacoes.length}+ (${item.pTotalUsados} us.)` : "0P",
+                    item.pUsadosN > 0 ? `+${item.ptAtividade} (${item.dados.naoRealizou.length}N→${item.nEfetivo}N)` : `+${item.ptAtividade} (${item.dados.naoRealizou.length}N)`,
+                    item.pUsadosInd > 0 ? `+${item.ptIndisciplina} (${item.dados.atrapalhou.length}-→${item.indEfetivo}-)` : `+${item.ptIndisciplina} (${item.dados.atrapalhou.length}-)`,
+                    item.pUsadosF > 0 ? `+${item.ptFrequencia} (${item.dados.faltas.length}F→${item.fEfetivo}F)` : `+${item.ptFrequencia} (${item.dados.faltas.length}F)`,
+                    item.subtotal.toFixed(1), item.notaProva.toFixed(1), item.notaRec !== null ? item.notaRec.toFixed(1) : "-", item.totalEtapa.toFixed(1)
+                ]),
+                theme: 'grid', styles: { fontSize: 6.8, cellPadding: 1.5, valign: 'middle', halign: 'center' },
+                headStyles: { fillColor: [44, 62, 80], textColor: [255, 255, 255], fontStyle: 'bold' },
+                columnStyles: { 0: { cellWidth: 7 }, 1: { halign: 'left' } },
+                margin: { top: 10, left: 10, right: 10, bottom: 8 }
+            });
+            doc.save(`tabela_etapa_${subAbaAtual}_${turma.replace(/\s+/g, '_').replace(/[^\w-]/g, '')}_${getDataHojeISO()}.pdf`);
+            mostrarToast(`PDF da ${subAbaAtual}ª Etapa baixado!`);
+        }
+
+        function baixarPDFTabelaNotaGeral() {
+            if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast("Biblioteca de PDF não carregada."); return; }
+            const turma = document.getElementById('turma-select-relatorio').value;
+            const e1 = calcularEtapaTurma(turma, '1').resultados, e2 = calcularEtapaTurma(turma, '2').resultados, e3 = calcularEtapaTurma(turma, '3').resultados, e4 = calcularEtapaTurma(turma, '4').resultados;
+            const recFinalMap = getRecuperacaoFinalTurma(turma);
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(39, 174, 96);
+            doc.text("CONSOLIDAÇÃO GERAL DE NOTAS (1ª A 4ª ETAPA)", 10, 12);
+            doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+            doc.text(`Escola: ${escolaAtual}   |   Turma: ${turma}   |   Emitido em: ${formatarDataBR(getDataHojeISO())}`, 10, 17);
+            doc.autoTable({
+                startY: 21,
+                head: [["Nº", "Estudante", "1ª Etapa", "2ª Etapa", "3ª Etapa", "4ª Etapa", "Soma Total", "Média", "Rec. Final"]],
+                body: e1.map((item, idx) => {
+                    const n1 = e1[idx].totalEtapa, n2 = e2[idx].totalEtapa, n3 = e3[idx].totalEtapa, n4 = e4[idx].totalEtapa;
+                    const soma = n1 + n2 + n3 + n4;
+                    return [item.dados.numero, item.aluno, n1.toFixed(1), n2.toFixed(1), n3.toFixed(1), n4.toFixed(1), soma.toFixed(1), (soma / 4).toFixed(1), recFinalMap[item.aluno] !== undefined ? Number(recFinalMap[item.aluno]).toFixed(1) : '-'];
+                }),
+                theme: 'grid', styles: { fontSize: 7.5, cellPadding: 1.4, valign: 'middle', halign: 'center' },
+                headStyles: { fillColor: [39, 174, 96], textColor: [255, 255, 255], fontStyle: 'bold' },
+                columnStyles: { 0: { cellWidth: 8 }, 1: { halign: 'left' } },
+                margin: { top: 10, left: 10, right: 10, bottom: 8 }
+            });
+            doc.save(`tabela_notas_gerais_${turma.replace(/\s+/g, '_').replace(/[^\w-]/g, '')}_${getDataHojeISO()}.pdf`);
+            mostrarToast("PDF das notas gerais baixado!");
+        }
+
+        function baixarPDFTabelaHistorico() {
+            if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast("Biblioteca de PDF não carregada."); return; }
+            const turma = document.getElementById('turma-select-relatorio').value;
+            const { registros, descricaoIntervalo } = obterRegistrosHistoricoFiltrados(turma);
+            if (registros.length === 0) { mostrarToast("Não há registros salvos no histórico para exportar."); return; }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(142, 68, 173);
+            doc.text("HISTÓRICO DETALHADO DE ACOMPANHAMENTO", 10, 12);
+            doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+            doc.text(`Escola: ${escolaAtual}   |   Turma: ${turma}   |   ${descricaoIntervalo ? `Período: ${descricaoIntervalo}` : `Total de datas: ${registros.length}`}   |   Emitido em: ${formatarDataBR(getDataHojeISO())}`, 10, 17);
+            const fmt = l => (!l || l.length === 0) ? "-" : l.map(e => `${String(e.numero).padStart(2, '0')} - ${e.nome}`).join('\n');
+            doc.autoTable({
+                startY: 21,
+                head: [["Data", "Resumo", "Faltas (F)", "Justif. (FJ)", "Ativ. (N)", "Indisc. (-)", "Part. (+)"]],
+                body: registros.map(reg => {
+                    const f = reg.faltosos || [], fj = reg.faltasJustificadas || [], n = reg.naoRealizados || [], ind = reg.atrapalharam || [], p = reg.participacoes || [];
+                    return [`${formatarDataBR(reg.data)}\n(${getDiaSemanaPorISO(reg.data)})`, `F:${f.length}  FJ:${fj.length}\nN:${n.length}  -:${ind.length}\n+:${p.length}`, fmt(f), fmt(fj), fmt(n), fmt(ind), fmt(p)];
+                }),
+                theme: 'grid', styles: { fontSize: 6.2, cellPadding: 1.4, valign: 'top', halign: 'left', overflow: 'linebreak' },
+                headStyles: { fillColor: [142, 68, 173], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+                columnStyles: { 0: { cellWidth: 22, halign: 'center' }, 1: { cellWidth: 16, halign: 'center' } },
+                margin: { top: 10, left: 10, right: 10, bottom: 8 }
+            });
+            doc.save(`tabela_historico_${turma.replace(/\s+/g, '_').replace(/[^\w-]/g, '')}_${getDataHojeISO()}.pdf`);
+            mostrarToast("PDF do Histórico baixado!");
+        }
+
+        function mostrarToast(mensagem) {
+            const toast = document.getElementById("toast");
+            toast.innerText = mensagem;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        /* =========================================================
+           TRAVA FINAL DE FUNÇÕES GLOBAIS
+           ========================================================= */
+        [
+            'verificarEDispararAlerta', 'verificarAlertasDaTurma', 'calcularCriteriosComParticipacao',
+            'calcularEtapaTurma', 'gerarDadosEtapa', 'gerarPainelNotaGeral', 'salvarRegistroDiario',
+            'baixarPDFTabelaDiario', 'baixarPDFTabelaEtapa', 'baixarPDFTabelaNotaGeral', 'baixarPDFTabelaHistorico'
+        ].forEach(fn => {
+            if (typeof window[fn] === 'function') Object.freeze(window[fn]);
+        });
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('PWA Service Worker registrado com sucesso.'))
+                    .catch(err => console.warn('Erro ao registrar Service Worker:', err));
+            });
+        }
+    </script>
+</body>
+</html>
